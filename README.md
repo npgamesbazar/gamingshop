@@ -1,1 +1,1 @@
-# gqmingshop
+# gamingshop
