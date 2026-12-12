@@ -1491,13 +1491,13 @@ img {
     <section class="slider-wrapper" id="heroSliderSection" aria-label="Featured Banners">
       <div class="slider-track" id="sliderTrack">
         <div class="slide-item">
-          <img id="slideImg1" src="https://roshantamang2.com.np/image1.png" alt="Banner 1" draggable="false">
+          <img id="slideImg1" src="https://roshantamang2.com.np/image1.png" data-fallback-src="data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271200%27 height=%27360%27 viewBox=%270 0 1200 360%27%3E%3Cdefs%3E%3ClinearGradient id=%27g1%27 x1=%270%25%27 y1=%270%25%27 x2=%27100%25%27 y2=%27100%25%27%3E%3Cstop offset=%270%25%27 stop-color=%27%231d4ed8%27/%3E%3Cstop offset=%27100%25%27 stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%271200%27 height=%27360%27 fill=%27url(%23g1)%27/%3E%3Ctext x=%2760%27 y=%27150%27 fill=%27%23ffffff%27 font-family=%27Arial,sans-serif%27 font-size=%2742%27 font-weight=%27800%27%3ENP GAMES BAZAR%3C/text%3E%3Ctext x=%2760%27 y=%27210%27 fill=%27%23dbeafe%27 font-family=%27Arial,sans-serif%27 font-size=%2724%27%3EVerified &amp; Trusted Gaming Top-Up Store%3C/text%3E%3C/svg%3E" alt="Banner 1" draggable="false">
         </div>
         <div class="slide-item">
-          <img id="slideImg2" src="https://roshantamang2.com.np/image2.png" alt="Banner 2" draggable="false">
+          <img id="slideImg2" src="https://roshantamang2.com.np/image2.png" data-fallback-src="data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271200%27 height=%27360%27 viewBox=%270 0 1200 360%27%3E%3Cdefs%3E%3ClinearGradient id=%27g2%27 x1=%270%25%27 y1=%270%25%27 x2=%27100%25%27 y2=%27100%25%27%3E%3Cstop offset=%270%25%27 stop-color=%27%232563eb%27/%3E%3Cstop offset=%27100%25%27 stop-color=%27%233b82f6%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%271200%27 height=%27360%27 fill=%27url(%23g2)%27/%3E%3Ctext x=%2760%27 y=%27150%27 fill=%27%23ffffff%27 font-family=%27Arial,sans-serif%27 font-size=%2742%27 font-weight=%27800%27%3EINSTANT AUTO DELIVERY%3C/text%3E%3Ctext x=%2760%27 y=%27210%27 fill=%27%23eff6ff%27 font-family=%27Arial,sans-serif%27 font-size=%2724%27%3EDiamonds, UC, Vouchers &amp; Subscriptions%3C/text%3E%3C/svg%3E" alt="Banner 2" draggable="false">
         </div>
         <div class="slide-item">
-          <img id="slideImg3" src="https://roshantamang2.com.np/image3.png" alt="Banner 3" draggable="false">
+          <img id="slideImg3" src="https://roshantamang2.com.np/image3.png" data-fallback-src="data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271200%27 height=%27360%27 viewBox=%270 0 1200 360%27%3E%3Cdefs%3E%3ClinearGradient id=%27g3%27 x1=%270%25%27 y1=%270%25%27 x2=%27100%25%27 y2=%27100%25%27%3E%3Cstop offset=%270%25%27 stop-color=%27%231e40af%27/%3E%3Cstop offset=%27100%25%27 stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%271200%27 height=%27360%27 fill=%27url(%23g3)%27/%3E%3Ctext x=%2760%27 y=%27150%27 fill=%27%23ffffff%27 font-family=%27Arial,sans-serif%27 font-size=%2742%27 font-weight=%27800%27%3E24/7 CUSTOMER SUPPORT%3C/text%3E%3Ctext x=%2760%27 y=%27210%27 fill=%27%23dbeafe%27 font-family=%27Arial,sans-serif%27 font-size=%2724%27%3EFast &amp; Reliable Top-Up Anytime%3C/text%3E%3C/svg%3E" alt="Banner 3" draggable="false">
         </div>
       </div>
 
@@ -2285,7 +2285,13 @@ img {
   }
 
   function bindHideWhenMissing(imgEl, onDone) {
+    const fallbackSrc = imgEl.getAttribute("data-fallback-src") || "";
+
     function hideImg() {
+      if (fallbackSrc && imgEl.getAttribute("src") !== fallbackSrc) {
+        imgEl.setAttribute("src", fallbackSrc);
+        return;
+      }
       imgEl.removeAttribute("src");
       imgEl.style.display = "none";
       const slideItem = imgEl.closest(".slide-item");
@@ -2312,6 +2318,8 @@ img {
         showImg();
       } else if (imgEl.getAttribute("src")) {
         hideImg();
+      } else if (fallbackSrc) {
+        imgEl.setAttribute("src", fallbackSrc);
       }
     }
   }
