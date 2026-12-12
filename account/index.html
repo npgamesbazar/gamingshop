@@ -81,7 +81,7 @@
       max-width: 100%;
     }
 
-    /* HEADER (Copied from first code) */
+    /* HEADER */
     .header {
       position: fixed;
       top: 0;
@@ -113,6 +113,7 @@
       align-items: center;
       min-width: 0;
       flex-shrink: 1;
+      cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
@@ -1444,13 +1445,13 @@
 </head>
 <body>
   <div class="body-bg">
-    <!-- Header (Copied from first code) -->
+    <!-- Header -->
     <header class="header" id="stickyHeader">
       <div class="container">
         <nav class="nav-bar">
-          <div class="brand-logo-wrap" id="brandLogoWrap" aria-label="Store Logo">
+          <a href="/" class="brand-logo-wrap" id="brandLogoWrap" aria-label="NP GAMES BAZAR Home">
             <img id="headerLogoPng" src="https://bikramthingtamang.com.np/image/npgamesbazar.png" alt="NP GAMES BAZAR" class="brand-logo-img" draggable="false">
-          </div>
+          </a>
 
           <div class="nav-right">
             <div class="nav-links">
@@ -2059,13 +2060,22 @@
         });
       }
 
+      const logoWrap = document.getElementById("brandLogoWrap");
       const logoImg = document.getElementById("headerLogoPng");
+
       if (logoImg) {
         logoImg.addEventListener("error", function () {
           logoImg.style.display = "none";
         });
         logoImg.addEventListener("contextmenu", function (e) {
           e.preventDefault();
+        });
+      }
+
+      if (logoWrap) {
+        logoWrap.addEventListener("click", function (e) {
+          e.preventDefault();
+          window.location.href = "/";
         });
       }
 
