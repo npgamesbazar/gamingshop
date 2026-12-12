@@ -249,11 +249,12 @@
       transform: translateY(-1px);
     }
 
-    /* Winter Frost Profile Avatar Badge */
+    /* Winter Frost Profile Avatar Badge (Clickable Drawer Trigger) */
     .header-avatar-badge {
       position: relative;
       width: 38px;
       height: 38px;
+      padding: 0;
       border-radius: 999px;
       background: linear-gradient(145deg, #f0f9ff 0%, #bae6fd 55%, #7dd3fc 100%);
       color: #0c4a6e;
@@ -266,6 +267,12 @@
       box-shadow: 0 2px 8px rgba(14, 165, 233, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.9);
       flex-shrink: 0;
       overflow: visible;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .header-avatar-badge:active {
+      transform: scale(0.95);
     }
 
     @media (min-width: 768px) {
@@ -300,6 +307,185 @@
       justify-content: center;
       border: 1px solid #bae6fd;
       box-shadow: 0 1px 4px rgba(2, 132, 199, 0.2);
+    }
+
+    /* RIGHT SLIDE-OUT ACCOUNT DRAWER */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .account-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(82vw, 330px);
+      height: 100vh;
+      background: #ffffff;
+      z-index: 2001;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 28px rgba(15, 23, 42, 0.16);
+      overflow-y: auto;
+      padding: 20px 18px 28px;
+    }
+
+    .account-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-profile-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+    }
+
+    .drawer-avatar-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      border: 2px solid #93c5fd;
+      background: linear-gradient(145deg, #f0f9ff 0%, #bae6fd 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #0c4a6e;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .drawer-avatar-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .drawer-user-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .drawer-greeting {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drawer-email {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drawer-logout-btn {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--theme-color);
+      color: #ffffff;
+      border: 0;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .drawer-logout-btn:hover {
+      background-color: var(--theme-dark);
+    }
+
+    .drawer-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      background: transparent;
+      border: 0;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .drawer-nav-item:hover {
+      background-color: #f1f5f9;
+      color: var(--theme-color);
+    }
+
+    .drawer-nav-item svg {
+      width: 18px;
+      height: 18px;
+      color: #334155;
+      flex-shrink: 0;
+    }
+
+    .drawer-nav-item:hover svg {
+      color: var(--theme-color);
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background-color: #e2e8f0;
+      margin: 12px 0;
+    }
+
+    .drawer-support-btn {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 8px;
+      background-color: var(--theme-color);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+      transition: background-color 0.15s ease;
+    }
+
+    .drawer-support-btn:hover {
+      background-color: var(--theme-dark);
     }
 
     /* ACCOUNT MAIN LAYOUT */
@@ -1307,9 +1493,9 @@
     <header class="header" id="stickyHeader">
       <div class="header-inner">
         <!-- Store logo (NP GAMES BAZAR) -->
-        <div class="brand-logo-wrap" id="brandLogoWrap" aria-label="Store Logo">
+        <a href="/" class="brand-logo-wrap" id="brandLogoWrap" aria-label="NP GAMES BAZAR Home">
           <img id="headerLogoPng" src="https://npgamesbazar.github.io/gamingshop/image/npgamesbazar.png" alt="NP GAMES BAZAR" class="brand-logo-img" draggable="false">
-        </div>
+        </a>
 
         <div class="header-right">
           <div class="nav-links">
@@ -1326,14 +1512,132 @@
               <span id="headerBalanceText">0 RS</span>
             </a>
 
-            <span class="header-avatar-badge" id="headerAvatarBadge" title="Winter Frost">
+            <button type="button" class="header-avatar-badge" id="headerAvatarBadge" title="Account Menu" aria-label="Open Account Menu">
               <img id="headerGoogleAvatar" src="" alt="Profile Photo" referrerpolicy="no-referrer" style="display:none;">
               <span id="headerAvatarFallback">G</span>
-            </span>
+            </button>
           </div>
         </div>
       </div>
     </header>
+
+    <!-- DRAWER BACKDROP & SLIDE-OUT MENU -->
+    <div class="drawer-backdrop" id="accountDrawerBackdrop"></div>
+    <aside class="account-drawer" id="accountDrawer" aria-label="Account Navigation Drawer">
+      <div class="drawer-profile-header">
+        <div class="drawer-avatar-ring" id="drawerAvatarBox">
+          <img id="drawerAvatarImg" src="" alt="Profile Photo" referrerpolicy="no-referrer" style="display:none;">
+          <span id="drawerAvatarFallback">G</span>
+        </div>
+        <div class="drawer-user-meta">
+          <p class="drawer-greeting" id="drawerGreeting">Hi, GUEST USER</p>
+          <p class="drawer-email" id="drawerEmail">guest@bikramthingtamang.com.np</p>
+        </div>
+      </div>
+
+      <button type="button" class="drawer-logout-btn" id="drawerLogoutBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
+          <line x1="12" y1="2" x2="12" y2="12"/>
+        </svg>
+        <span>Logout</span>
+      </button>
+
+      <nav class="drawer-nav-list">
+        <a href="/account" class="drawer-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"/>
+            <path d="M5 9.5V19a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1V9.5"/>
+          </svg>
+          <span>My Account</span>
+        </a>
+
+        <a href="/orders" class="drawer-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>My Orders</span>
+        </a>
+
+        <a href="/codes" class="drawer-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>My Codes</span>
+        </a>
+
+        <a href="/transactions" class="drawer-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"/>
+            <line x1="8" y1="12" x2="21" y2="12"/>
+            <line x1="8" y1="18" x2="21" y2="18"/>
+            <circle cx="4" cy="6" r="1.2" fill="currentColor"/>
+            <circle cx="4" cy="12" r="1.2" fill="currentColor"/>
+            <circle cx="4" cy="18" r="1.2" fill="currentColor"/>
+          </svg>
+          <span>My Transactions</span>
+        </a>
+
+        <a href="/balance" class="drawer-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+          <span>Add Fund</span>
+        </a>
+
+        <button type="button" class="drawer-nav-item" id="drawerCoinExchangeBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"/>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <polyline points="7 23 3 19 7 15"/>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+          </svg>
+          <span>Coin Exchange</span>
+        </button>
+
+        <a href="/player-checker" class="drawer-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <polyline points="16 11 18 13 22 9"/>
+          </svg>
+          <span>Player Checker</span>
+        </a>
+
+        <a href="/pubg-uc-redeem" class="drawer-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+          <span>PUBG UC REEDEM</span>
+        </a>
+      </nav>
+
+      <div class="drawer-divider"></div>
+
+      <a href="/contact-us" class="drawer-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>Contact Us</span>
+      </a>
+
+      <a href="https://wa.me/+9779763397430" target="_blank" rel="noopener" class="drawer-support-btn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12C4 7.58 7.58 4 12 4s8 3.58 8 8"/>
+          <rect x="2.5" y="11" width="3.5" height="7" rx="1.75"/>
+          <rect x="18" y="11" width="3.5" height="7" rx="1.75"/>
+        </svg>
+        <span>Support</span>
+      </a>
+    </aside>
 
     <main class="account-main">
       <!-- PROFILE CARD -->
@@ -1418,7 +1722,7 @@
       </section>
 
       <!-- ASSETS & STATUS -->
-      <section class="section-card">
+      <section class="section-card" id="assetsSectionCard">
         <h2 class="section-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <rect x="2" y="6" width="20" height="12" rx="3"/>
@@ -1726,14 +2030,71 @@
         info: function(msg) { this.show('info', msg); }
       };
 
+      /* DRAWER CONTROLS */
+      const accountDrawer = document.getElementById('accountDrawer');
+      const accountDrawerBackdrop = document.getElementById('accountDrawerBackdrop');
+      const headerAvatarBadge = document.getElementById('headerAvatarBadge');
+      const drawerLogoutBtn = document.getElementById('drawerLogoutBtn');
+      const drawerCoinExchangeBtn = document.getElementById('drawerCoinExchangeBtn');
+
+      function openAccountDrawer() {
+        if (accountDrawer) accountDrawer.classList.add('open');
+        if (accountDrawerBackdrop) accountDrawerBackdrop.classList.add('open');
+      }
+
+      function closeAccountDrawer() {
+        if (accountDrawer) accountDrawer.classList.remove('open');
+        if (accountDrawerBackdrop) accountDrawerBackdrop.classList.remove('open');
+      }
+
+      if (headerAvatarBadge) {
+        headerAvatarBadge.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openAccountDrawer();
+        });
+      }
+
+      if (accountDrawerBackdrop) {
+        accountDrawerBackdrop.addEventListener('click', closeAccountDrawer);
+      }
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeAccountDrawer();
+      });
+
+      if (drawerLogoutBtn) {
+        drawerLogoutBtn.addEventListener('click', async function() {
+          closeAccountDrawer();
+          if (!auth.currentUser) {
+            toastr.info('You are currently in guest session.');
+            return;
+          }
+          try {
+            await auth.signOut();
+            toastr.success('Logged out successfully.');
+          } catch (err) {
+            toastr.error(err.message || 'Could not log out.');
+          }
+        });
+      }
+
+      if (drawerCoinExchangeBtn) {
+        drawerCoinExchangeBtn.addEventListener('click', function() {
+          closeAccountDrawer();
+          const assetsCard = document.getElementById('assetsSectionCard');
+          if (assetsCard) {
+            assetsCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          const exchangeBtn = document.getElementById('exchangeCoinsBtn');
+          if (exchangeBtn) exchangeBtn.click();
+        });
+      }
+
       const logoImg = document.getElementById("headerLogoPng");
       if (logoImg) {
         logoImg.addEventListener("error", function () {
           logoImg.style.display = "none";
-        });
-        logoImg.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
         });
         logoImg.addEventListener("contextmenu", function (e) {
           e.preventDefault();
@@ -1805,25 +2166,53 @@
         return "------";
       }
 
-      function applyHeaderAvatar(photoURL, initial) {
+      function applyHeaderAndDrawerAvatar(photoURL, initial, displayName, email) {
         const imgEl = document.getElementById('headerGoogleAvatar');
         const fallbackEl = document.getElementById('headerAvatarFallback');
-        if (!imgEl || !fallbackEl) return;
-        fallbackEl.textContent = initial;
+        const drawerImg = document.getElementById('drawerAvatarImg');
+        const drawerFallback = document.getElementById('drawerAvatarFallback');
+        const drawerGreeting = document.getElementById('drawerGreeting');
+        const drawerEmail = document.getElementById('drawerEmail');
+
+        if (fallbackEl) fallbackEl.textContent = initial;
+        if (drawerFallback) drawerFallback.textContent = initial;
+        if (drawerGreeting) drawerGreeting.textContent = 'Hi, ' + displayName;
+        if (drawerEmail) drawerEmail.textContent = email;
+
         if (photoURL) {
-          imgEl.onload = function() {
-            imgEl.style.display = 'block';
-            fallbackEl.style.display = 'none';
-          };
-          imgEl.onerror = function() {
-            imgEl.style.display = 'none';
-            fallbackEl.style.display = 'flex';
-          };
-          imgEl.src = photoURL;
+          if (imgEl) {
+            imgEl.onload = function() {
+              imgEl.style.display = 'block';
+              if (fallbackEl) fallbackEl.style.display = 'none';
+            };
+            imgEl.onerror = function() {
+              imgEl.style.display = 'none';
+              if (fallbackEl) fallbackEl.style.display = 'flex';
+            };
+            imgEl.src = photoURL;
+          }
+          if (drawerImg) {
+            drawerImg.onload = function() {
+              drawerImg.style.display = 'block';
+              if (drawerFallback) drawerFallback.style.display = 'none';
+            };
+            drawerImg.onerror = function() {
+              drawerImg.style.display = 'none';
+              if (drawerFallback) drawerFallback.style.display = 'flex';
+            };
+            drawerImg.src = photoURL;
+          }
         } else {
-          imgEl.removeAttribute('src');
-          imgEl.style.display = 'none';
-          fallbackEl.style.display = 'flex';
+          if (imgEl) {
+            imgEl.removeAttribute('src');
+            imgEl.style.display = 'none';
+          }
+          if (fallbackEl) fallbackEl.style.display = 'flex';
+          if (drawerImg) {
+            drawerImg.removeAttribute('src');
+            drawerImg.style.display = 'none';
+          }
+          if (drawerFallback) drawerFallback.style.display = 'flex';
         }
       }
 
@@ -1889,7 +2278,7 @@
           document.getElementById('statSpent').textContent = '0 RS';
         }
 
-        applyHeaderAvatar(photoURL, initial);
+        applyHeaderAndDrawerAvatar(photoURL, initial, displayName, email);
         document.getElementById('headerBalanceText').textContent = balance + ' RS';
         document.getElementById('profileName').textContent = displayName;
         document.getElementById('profilePinValue').textContent = userSupportPin;
