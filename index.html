@@ -108,6 +108,7 @@ img {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  cursor: pointer;
 }
 
 .brand-logo-img {
@@ -115,7 +116,6 @@ img {
   width: auto;
   max-width: 240px;
   object-fit: contain;
-  pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -1398,9 +1398,9 @@ img {
   <header class="header" id="stickyHeader">
     <div class="container">
       <nav class="nav-bar">
-        <div class="brand-logo-wrap" aria-label="Store Logo">
+        <a href="https://bikramthingtamang.com.np" class="brand-logo-wrap" aria-label="NP GAMES BAZAR Home">
           <img id="headerLogoPng" src="https://npgamesbazar.github.io/gamingshop/image/npgamesbazar.png" alt="NP GAMES BAZAR" class="brand-logo-img" draggable="false">
-        </div>
+        </a>
 
         <div class="nav-right">
           <div class="nav-links">
@@ -2373,18 +2373,17 @@ img {
   sliderSection.style.display = "block";
   initSlider();
 
-  [logoImg, track].forEach(el => {
-    if (!el) return;
-    el.addEventListener("click", (e) => {
+  if (track) {
+    track.addEventListener("click", (e) => {
       if (e.target && e.target.tagName === "IMG") {
         e.preventDefault();
         e.stopPropagation();
       }
     });
-    el.addEventListener("contextmenu", (e) => {
+    track.addEventListener("contextmenu", (e) => {
       e.preventDefault();
     });
-  });
+  }
 
   prevBtn.addEventListener("click", () => goToSlide(currentIndex - 1));
   nextBtn.addEventListener("click", () => goToSlide(currentIndex + 1));
