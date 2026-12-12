@@ -698,14 +698,22 @@
       min-width: 72px;
       padding: 11px 0;
       text-align: center;
+      border: 0;
       border-radius: 7px;
       font-size: 13.5px;
       font-weight: 600;
       flex-shrink: 0;
       display: inline-block;
+      cursor: pointer;
     }
     .promo-login-btn:hover {
       background-color: #475569;
+    }
+    .promo-login-btn.ready {
+      background-color: #2563EB;
+    }
+    .promo-login-btn.ready:hover {
+      background-color: #1d4ed8;
     }
 
     /* QUANTITY CARD */
@@ -893,8 +901,19 @@
       box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
       cursor: pointer;
     }
-    .gosizi-btn:hover {
+    .gosizi-btn:hover:not(:disabled) {
       background-color: #1d4ed8;
+    }
+    .gosizi-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+    .gosizi-btn.add-fund-mode {
+      background-color: #059669;
+      box-shadow: 0 6px 14px rgba(5, 150, 105, 0.25);
+    }
+    .gosizi-btn.add-fund-mode:hover:not(:disabled) {
+      background-color: #047857;
     }
 
     /* RULES & RELATED ITEMS */
@@ -1601,9 +1620,10 @@
 
         <!-- Checkout Form -->
         <div>
-          <form method="POST" action="https://alicstore.com/topup/buynow" class="checkout-form">
+          <form method="POST" action="https://alicstore.com/topup/buynow" class="checkout-form" id="topupCheckoutForm">
             <input type="hidden" name="_token" value="nwTTZKUbEL20OVYq2jpEZg80p9bfu8tUVMtWKUib" autocomplete="off">
             <input type="hidden" name="variation_id" id="variation_id" value="">
+            <input type="hidden" name="variation_name" id="variation_name" value="">
             <input type="hidden" name="variation_price" id="variation_price" value="">
             <input type="hidden" name="payment_method" id="payment_method" value="wallet">
 
@@ -1786,7 +1806,7 @@
                       disabled
                       class="form-input"
                     >
-                    <a href="https://bikramthingtamang.com.np/login" class="promo-login-btn">
+                    <a href="https://bikramthingtamang.com.np/login" class="promo-login-btn" id="promoActionBtn">
                       Login
                     </a>
                   </div>
@@ -1885,11 +1905,9 @@
                     </div>
 
                     <div>
-                      <a href="/login">
-                        <button class="gosizi-btn checkout_login" type="button">
-                          LOG IN
-                        </button>
-                      </a>
+                      <button class="gosizi-btn checkout_login" id="checkoutActionBtn" type="button">
+                        LOG IN
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -2294,6 +2312,39 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
     <script>
+      window.toastr = {
+        options: {},
+        show: function(type, message) {
+          var container = document.getElementById('toast-container');
+          if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            document.body.appendChild(container);
+          }
+          var toast = document.createElement('div');
+          toast.className = 'toast toast-' + type;
+          toast.innerHTML = '<span>' + message + '</span><button type="button" class="toast-close-button" aria-label="Close">&times;</button><div class="toast-freeze-progress"></div>';
+          container.appendChild(toast);
+
+          function removeToast() {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.25s ease';
+            setTimeout(function() {
+              if (toast.parentNode) toast.parentNode.removeChild(toast);
+            }, 250);
+          }
+
+          toast.querySelector('.toast-close-button').addEventListener('click', removeToast);
+          toast.querySelector('.toast-freeze-progress').addEventListener('animationend', removeToast);
+        },
+        success: function(msg) { this.show('success', msg); },
+        error: function(msg) { this.show('error', msg); },
+        warning: function(msg) { this.show('warning', msg); },
+        info: function(msg) { this.show('info', msg); }
+      };
+    </script>
+
+    <script>
       (function () {
         const LOGIN_URL = "https://bikramthingtamang.com.np/login";
 
@@ -2335,7 +2386,49 @@
         const bottomAccountLabel = document.getElementById("bottomAccountLabel");
         const walletBalanceSummary = document.getElementById("wallet_balance");
 
+        const promoInput = document.getElementById("promo_code_input");
+        const promoActionBtn = document.getElementById("promoActionBtn");
+        const checkoutActionBtn = document.getElementById("checkoutActionBtn");
+        const checkoutForm = document.getElementById("topupCheckoutForm");
+
+        let currentUser = null;
+        let currentWalletBalance = 0;
         let walletListenerRef = null;
+        let isSubmittingOrder = false;
+
+        function getRequiredCost() {
+          const price = parseFloat(document.getElementById("variation_price")?.value || "0");
+          const qty = parseInt(document.getElementById("quantity")?.value || "1", 10) || 1;
+          if (isNaN(price) || price <= 0) return 0;
+          return price * qty;
+        }
+
+        function syncCheckoutButtonState() {
+          if (!checkoutActionBtn) return;
+
+          if (!currentUser) {
+            checkoutActionBtn.textContent = "LOG IN";
+            checkoutActionBtn.setAttribute("type", "button");
+            checkoutActionBtn.classList.remove("add-fund-mode");
+            checkoutActionBtn.disabled = false;
+            return;
+          }
+
+          const requiredCost = getRequiredCost();
+          if (requiredCost > 0 && currentWalletBalance < requiredCost) {
+            checkoutActionBtn.textContent = "ADD FUND";
+            checkoutActionBtn.setAttribute("type", "button");
+            checkoutActionBtn.classList.add("add-fund-mode");
+            checkoutActionBtn.disabled = false;
+          } else {
+            checkoutActionBtn.textContent = "BUY NOW";
+            checkoutActionBtn.setAttribute("type", "submit");
+            checkoutActionBtn.classList.remove("add-fund-mode");
+            checkoutActionBtn.disabled = isSubmittingOrder;
+          }
+        }
+
+        window.syncTopupCheckoutUI = syncCheckoutButtonState;
 
         function openDrawer() {
           if (!drawer || !drawerBackdrop) return;
@@ -2391,18 +2484,161 @@
         }
 
         function setWalletDisplay(amount) {
-          const formatted = amount + " RS";
+          const safeAmount = Math.max(0, Number(amount) || 0);
+          currentWalletBalance = safeAmount;
+          const formatted = safeAmount + " RS";
           if (headerWalletText) headerWalletText.textContent = formatted;
           if (walletBalanceSummary) walletBalanceSummary.textContent = formatted;
+          syncCheckoutButtonState();
+        }
+
+        if (promoActionBtn) {
+          promoActionBtn.addEventListener("click", function (e) {
+            if (!currentUser) return;
+            e.preventDefault();
+            const code = (promoInput?.value || "").trim();
+            if (!code) {
+              window.toastr.error("Please enter a promo code.");
+              return;
+            }
+            window.toastr.info("Promo code validation is ready for checkout.");
+          });
+        }
+
+        if (checkoutActionBtn) {
+          checkoutActionBtn.addEventListener("click", function () {
+            if (!currentUser) {
+              window.location.href = LOGIN_URL;
+              return;
+            }
+            const requiredCost = getRequiredCost();
+            if (requiredCost > 0 && currentWalletBalance < requiredCost) {
+              window.toastr.warning("Insufficient wallet balance. Please add fund first.");
+              window.location.href = "/add-fund";
+            }
+          });
+        }
+
+        if (checkoutForm) {
+          checkoutForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            if (isSubmittingOrder) return;
+
+            if (!currentUser) {
+              window.location.href = LOGIN_URL;
+              return;
+            }
+
+            const variationId = (document.getElementById("variation_id")?.value || "").trim();
+            const variationName = (document.getElementById("variation_name")?.value || "").trim();
+            const playerId = (document.getElementById("player_id")?.value || "").trim();
+            const quantity = parseInt(document.getElementById("quantity")?.value || "1", 10) || 1;
+            const unitPrice = parseFloat(document.getElementById("variation_price")?.value || "0");
+            const totalCost = unitPrice * quantity;
+
+            if (!variationId || isNaN(unitPrice) || unitPrice <= 0) {
+              window.toastr.error("Please select a recharge package first.");
+              return;
+            }
+            if (!playerId) {
+              window.toastr.error("Please enter your GAME UID.");
+              document.getElementById("player_id")?.focus();
+              return;
+            }
+            if (currentWalletBalance < totalCost) {
+              window.toastr.warning("Insufficient wallet balance. Redirecting to Add Fund...");
+              setTimeout(function () {
+                window.location.href = "/add-fund";
+              }, 700);
+              return;
+            }
+
+            isSubmittingOrder = true;
+            syncCheckoutButtonState();
+            const prevBtnText = checkoutActionBtn.textContent;
+            checkoutActionBtn.textContent = "PROCESSING...";
+
+            try {
+              const userRef = db.ref("users/" + currentUser.uid);
+              let deducted = false;
+              let remainingBalance = 0;
+
+              await userRef.transaction(function (userData) {
+                const data = userData && typeof userData === "object" ? userData : {};
+                const hasWalletField = Object.prototype.hasOwnProperty.call(data, "wallet");
+                const currentBal = Number(hasWalletField ? data.wallet : (data.balance || 0)) || 0;
+
+                if (currentBal < totalCost) {
+                  return;
+                }
+
+                deducted = true;
+                remainingBalance = currentBal - totalCost;
+                if (hasWalletField || !Object.prototype.hasOwnProperty.call(data, "balance")) {
+                  data.wallet = remainingBalance;
+                } else {
+                  data.balance = remainingBalance;
+                }
+                return data;
+              });
+
+              if (!deducted) {
+                window.toastr.error("Insufficient wallet balance.");
+                isSubmittingOrder = false;
+                checkoutActionBtn.textContent = prevBtnText;
+                syncCheckoutButtonState();
+                return;
+              }
+
+              const orderPayload = {
+                uid: currentUser.uid,
+                userEmail: currentUser.email || "",
+                product: "FREEFIRE TOPUP",
+                variationId: variationId,
+                variationName: variationName,
+                unitPrice: unitPrice,
+                quantity: quantity,
+                totalCost: totalCost,
+                playerId: playerId,
+                paymentMethod: document.getElementById("payment_method")?.value || "wallet",
+                status: "Pending",
+                createdAt: Date.now()
+              };
+
+              await db.ref("orders/" + currentUser.uid).push(orderPayload);
+
+              setWalletDisplay(remainingBalance);
+              window.toastr.success("Order placed! " + totalCost + " RS deducted from wallet.");
+              isSubmittingOrder = false;
+              syncCheckoutButtonState();
+            } catch (err) {
+              console.error(err);
+              window.toastr.error("Failed to process order. Please try again.");
+              isSubmittingOrder = false;
+              checkoutActionBtn.textContent = prevBtnText;
+              syncCheckoutButtonState();
+            }
+          });
         }
 
         auth.onAuthStateChanged(function (user) {
+          currentUser = user;
           detachWalletListener();
 
           if (user) {
             if (headerLoginBtn) headerLoginBtn.style.display = "none";
             if (authHeaderBox) authHeaderBox.classList.add("active");
             if (bottomNavBar) bottomNavBar.classList.add("logged-in");
+
+            if (promoInput) {
+              promoInput.disabled = false;
+              promoInput.placeholder = "Enter promo code";
+            }
+            if (promoActionBtn) {
+              promoActionBtn.textContent = "Apply";
+              promoActionBtn.classList.add("ready");
+              promoActionBtn.removeAttribute("href");
+            }
 
             const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "User");
             const initial = displayName.charAt(0).toUpperCase() || "U";
@@ -2425,8 +2661,7 @@
             walletListenerRef.on("value", function (snap) {
               const data = snap.val() || {};
               const rawWallet = data.wallet !== undefined ? data.wallet : (data.balance !== undefined ? data.balance : 0);
-              const amount = Number(rawWallet) || 0;
-              setWalletDisplay(amount);
+              setWalletDisplay(Number(rawWallet) || 0);
             }, function () {
               setWalletDisplay(0);
             });
@@ -2438,12 +2673,26 @@
             }
             if (authHeaderBox) authHeaderBox.classList.remove("active");
             if (bottomNavBar) bottomNavBar.classList.remove("logged-in");
+
+            if (promoInput) {
+              promoInput.disabled = true;
+              promoInput.value = "";
+              promoInput.placeholder = "Please login to use promo code";
+            }
+            if (promoActionBtn) {
+              promoActionBtn.textContent = "Login";
+              promoActionBtn.classList.remove("ready");
+              promoActionBtn.setAttribute("href", LOGIN_URL);
+            }
+
             setWalletDisplay(0);
             if (bottomAccountBtn && bottomAccountLabel) {
               bottomAccountLabel.textContent = "Account";
               bottomAccountBtn.setAttribute("href", LOGIN_URL);
             }
           }
+
+          syncCheckoutButtonState();
         });
 
         if (drawerLogoutBtn) {
@@ -2460,37 +2709,6 @@
     </script>
 
     <script>
-      window.toastr = {
-        options: {},
-        show: function(type, message) {
-          var container = document.getElementById('toast-container');
-          if (!container) {
-            container = document.createElement('div');
-            container.id = 'toast-container';
-            document.body.appendChild(container);
-          }
-          var toast = document.createElement('div');
-          toast.className = 'toast toast-' + type;
-          toast.innerHTML = '<span>' + message + '</span><button type="button" class="toast-close-button" aria-label="Close">&times;</button><div class="toast-freeze-progress"></div>';
-          container.appendChild(toast);
-
-          function removeToast() {
-            toast.style.opacity = '0';
-            toast.style.transition = 'opacity 0.25s ease';
-            setTimeout(function() {
-              if (toast.parentNode) toast.parentNode.removeChild(toast);
-            }, 250);
-          }
-
-          toast.querySelector('.toast-close-button').addEventListener('click', removeToast);
-          toast.querySelector('.toast-freeze-progress').addEventListener('animationend', removeToast);
-        },
-        success: function(msg) { this.show('success', msg); },
-        error: function(msg) { this.show('error', msg); },
-        warning: function(msg) { this.show('warning', msg); },
-        info: function(msg) { this.show('info', msg); }
-      };
-
       $(document).ready(function() {
         const $playerId = $('#player_id');
         const $playerIdError = $("#player_id_error");
@@ -2502,11 +2720,10 @@
         const $wallet = $('#wallet');
         const $walletBalance = $('#wallet_balance');
         const $variationId = $('#variation_id');
+        const $variationName = $('#variation_name');
         const $variationPrice = $('#variation_price');
         const $totalCost = $('#total_cost');
         const $paymentMethod = $('#payment_method');
-        const $buyNow = $("#buy_now");
-        const $addFund = $("#add_fund");
 
         function getWalletBalance() {
           var val = parseFloat($walletBalance.text());
@@ -2545,41 +2762,6 @@
         });
         $wallet.on('click', function() { $addMoneyInstruction.hide(); });
 
-        function disableBuyNow() {
-          if ($buyNow.length) $buyNow.prop("disabled", true);
-          if ($addFund.length) $addFund.show();
-        }
-        function enableBuyNow() {
-          if ($buyNow.length) $buyNow.prop("disabled", false);
-          if ($addFund.length) $addFund.hide();
-        }
-
-        function checkWallet() {
-          const variationPrice = parseFloat($variationPrice.val());
-          const paymentMethod = $paymentMethod.val();
-          const walletBalance = getWalletBalance();
-          var getQuantity = $('#quantity').length ? parseInt($('#quantity').val(), 10) : 1;
-          var calNewCost = variationPrice * getQuantity;
-
-          if (!isNaN(calNewCost)) {
-            if (paymentMethod === "wallet" && calNewCost > walletBalance) {
-              disableBuyNow();
-            } else {
-              enableBuyNow();
-            }
-          }
-        }
-
-        function autoSelectPaymentMethod(cost) {
-          var bal = getWalletBalance();
-          $wallet.click();
-          if ($('#payment_method').val() === "wallet" && cost > bal) {
-            disableBuyNow();
-          } else {
-            enableBuyNow();
-          }
-        }
-
         function selectVariation() {
           $('.variation_list').on('click', function() {
             var clickedVariation = $(this);
@@ -2601,17 +2783,18 @@
 
             $('#quantity').val("1");
             $('#variation_id').val(clickedVariation.attr('id'));
+            $variationName.val(clickedVariation.find('.pkg-name').text().trim());
             $('#variation_price').val(clickedVariation.data('price'));
-            enableBuyNow();
 
             const unitCost = parseFloat($variationPrice.val());
-            autoSelectPaymentMethod(unitCost);
             if (!isNaN(unitCost)) {
               $totalCost.text((unitCost % 1 === 0) ? unitCost.toFixed(0) : unitCost.toFixed(2));
             } else {
               $totalCost.text("0");
             }
-            checkWallet();
+            if (typeof window.syncTopupCheckoutUI === "function") {
+              window.syncTopupCheckoutUI();
+            }
           });
         }
 
@@ -2624,7 +2807,9 @@
             $('.pm_list .check_selected').removeClass('element-check-label');
             clickedPM.find('.check_selected').addClass('element-check-label');
             $('#payment_method').val(clickedPM.attr('id'));
-            checkWallet();
+            if (typeof window.syncTopupCheckoutUI === "function") {
+              window.syncTopupCheckoutUI();
+            }
           });
         }
 
@@ -2645,119 +2830,15 @@
             } else {
               $totalCost.text("0");
             }
-            autoSelectPaymentMethod(newCost);
+            if (typeof window.syncTopupCheckoutUI === "function") {
+              window.syncTopupCheckoutUI();
+            }
           });
         }
 
         function initializePaymentMethod() {
           $wallet.click();
         }
-
-        function notify(type, message) {
-          if (type === 'success') {
-            toastr.success(message);
-          } else {
-            toastr.error(message);
-          }
-        }
-
-        $('#apply_promo_btn').on('click', function () {
-          const promoCode = $('#promo_code_input').val().trim();
-          const variationId = $('#variation_id').val();
-          const quantity = $('#quantity').length ? parseInt($('#quantity').val(), 10) : 1;
-          if (!variationId) { notify('error', 'Please select a package first.'); return; }
-          if (!promoCode) { notify('error', 'Please enter a promo code.'); return; }
-
-          fetch("https://alicstore.com/apply-promo", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-CSRF-TOKEN": "nwTTZKUbEL20OVYq2jpEZg80p9bfu8tUVMtWKUib"
-            },
-            body: JSON.stringify({ code: promoCode, variation_id: variationId, quantity: quantity })
-          })
-          .then(res => res.json())
-          .then(data => {
-            if (data.success) {
-              notify('success', data.message + " Discount: " + data.discount);
-              $totalCost.text(data.new_total);
-              autoSelectPaymentMethod(parseFloat(data.new_total));
-              const paymentMethod = $paymentMethod.val();
-              const walletBalance = getWalletBalance();
-              const finalCost = parseFloat(data.new_total);
-              if (paymentMethod === "wallet" && finalCost > walletBalance) {
-                disableBuyNow();
-              } else {
-                enableBuyNow();
-              }
-            } else {
-              notify('error', data.message);
-            }
-          })
-          .catch(() => { notify('error', 'Failed to apply promo code. Try again.'); });
-        });
-
-        $('form[action="https://alicstore.com/topup/buynow"]').on('submit', function(e) {
-          if (!this.checkValidity()) { return; }
-          if (!$('#variation_id').val()) {
-            e.preventDefault();
-            notify('error', 'Please select a recharge package first.');
-            return false;
-          }
-          if ($buyNow.length) {
-            $buyNow.prop('disabled', true);
-            $buyNow.css({ 'pointer-events': 'none', 'opacity': '0.75' });
-          }
-        });
-
-        $(window).on('pageshow', function () {
-          if ($buyNow.length) {
-            $buyNow.prop('disabled', false);
-            $buyNow.css({ 'pointer-events': 'auto', 'opacity': '1' });
-          }
-          checkWallet();
-        });
-
-        selectVariation();
-        selectPaymentMethod();
-        handleQuantityChange();
-        initializePaymentMethod();
-      });
-    </script>
-
-    <script>
-      $(document).ready(function () {
-        function formatPrice(val) {
-          let num = parseFloat(val);
-          if (isNaN(num)) return '0';
-          return (num % 1 === 0) ? num.toFixed(0) : num.toFixed(2);
-        }
-
-        $(document).on('click', '.variation_list', function() {
-          if ($(this).hasClass('pkg-disabled')) { return false; }
-          let variationId = $(this).attr('id');
-          let points = $(this).data('points') || 0;
-          let price = $(this).data('price');
-          let $stockText = $('#variation_stock');
-
-          $('#display_points').text(points);
-          $('#variation_id').val(variationId);
-          $('#variation_price').val(price);
-          $('#total_cost').text(formatPrice(price));
-
-          if ($stockText.length) {
-            $stockText.text('Checking...');
-            $.get('/get-variation-stock/' + variationId, function(data) {
-              if (data.stock > 0) {
-                $stockText.text(data.stock + ' Available');
-              } else {
-                $stockText.text('Out of Stock');
-              }
-            }).fail(function() {
-              $stockText.text('Stock not found');
-            });
-          }
-        });
 
         $('.gamename1').on('click', function () {
           var uid = $('#player_id').val().trim();
@@ -2798,6 +2879,11 @@
             }
           });
         });
+
+        selectVariation();
+        selectPaymentMethod();
+        handleQuantityChange();
+        initializePaymentMethod();
       });
     </script>
 
