@@ -1122,20 +1122,22 @@
             if (Object.keys(updates).length > 0) {
               updates.updatedAt = firebase.database.ServerValue.TIMESTAMP;
               return settingsRef.update(updates).then(function() {
-                applyStoreSettingsToUI({ ...DEFAULT_STORE_SETTINGS, ...current, ...updates });
+                applyStoreSettingsToUI(Object.assign({}, DEFAULT_STORE_SETTINGS, current, updates));
               });
             }
             applyStoreSettingsToUI(current);
             return Promise.resolve();
           }
-        }).catch(function() {
+        }).catch(function(err) {
+          console.error('Settings sync error:', err);
           applyStoreSettingsToUI(DEFAULT_STORE_SETTINGS);
-          return Promise.resolve();
         });
       }
 
       function saveUserLoginRecord(user) {
-        if (!user || !user.uid) return Promise.resolve();
+        if (!user || !user.uid) {
+          return Promise.reject(new Error('Missing authenticated user UID.'));
+        }
         const userRef = db.ref('users/' + user.uid);
         const derivedName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
 
@@ -1172,8 +1174,6 @@
               lastLoginAt: firebase.database.ServerValue.TIMESTAMP
             });
           }
-        }).catch(function() {
-          return Promise.resolve();
         });
       }
 
@@ -1192,8 +1192,11 @@
             return 'Google sign-in popup was closed.';
           case 'auth/unauthorized-domain':
             return 'This domain is not authorized in Firebase Authentication settings.';
+          case 'PERMISSION_DENIED':
+          case 'permission-denied':
+            return 'Database permission denied. Check Firebase Realtime Database Rules.';
           default:
-            return (error && error.message) ? error.message : 'Login failed. Please try again.';
+            return (error && error.message) ? error.message : 'Login or database save failed.';
         }
       }
 
@@ -1220,12 +1223,13 @@
               ]);
             })
             .then(function() {
-              toastr.success('Login successful! Redirecting...');
+              toastr.success('Login & database profile saved! Redirecting...');
               setTimeout(function() {
                 window.location.href = '/';
               }, 700);
             })
             .catch(function(error) {
+              console.error('Login/DB save error:', error);
               $('#loginBtn').prop('disabled', false).text('Login');
               toastr.error(handleFirebaseAuthError(error));
             });
@@ -1243,12 +1247,13 @@
               ]);
             })
             .then(function() {
-              toastr.success('Signed in with Google! Redirecting...');
+              toastr.success('Signed in & saved to database! Redirecting...');
               setTimeout(function() {
                 window.location.href = '/';
               }, 700);
             })
             .catch(function(error) {
+              console.error('Google login/DB save error:', error);
               $('#googleLoginBtn').prop('disabled', false);
               toastr.error(handleFirebaseAuthError(error));
             });
