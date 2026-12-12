@@ -1622,12 +1622,11 @@
         <div>
           <form method="POST" action="https://alicstore.com/topup/buynow" class="checkout-form" id="topupCheckoutForm">
             <input type="hidden" name="_token" value="nwTTZKUbEL20OVYq2jpEZg80p9bfu8tUVMtWKUib" autocomplete="off">
-            <input type="hidden" name="variation_id" id="variation_id" value="">
-            <input type="hidden" name="variation_name" id="variation_name" value="">
-            <input type="hidden" name="variation_price" id="variation_price" value="">
+            <input type="hidden" name="package_name" id="package_name" value="">
+            <input type="hidden" name="package_price" id="package_price" value="">
             <input type="hidden" name="payment_method" id="payment_method" value="wallet">
 
-            <!-- STEP 1: Select Recharge -->
+            <!-- STEP 1: Select Recharge (Package IDs removed) -->
             <section class="col-left">
               <div class="card-box">
                 <div class="step-header">
@@ -1637,7 +1636,7 @@
                 <hr>
 
                 <div class="package-item-outer">
-                  <button type="button" class="sm-device-package variation_list" id="1773" data-api-key="" data-price="30.00" data-points="1">
+                  <button type="button" class="sm-device-package variation_list" data-package="25 DIAMONDS" data-price="30.00" data-points="1">
                     <div class="pkg-left">
                       <span class="pkg-icon-wrap">
                         <svg aria-hidden="true" focusable="false" viewBox="0 0 512 512">
@@ -1649,7 +1648,7 @@
                     <span class="pkg-price">30 RS</span>
                   </button>
 
-                  <button type="button" class="sm-device-package variation_list" id="1774" data-api-key="" data-price="60.00" data-points="1">
+                  <button type="button" class="sm-device-package variation_list" data-package="50 DIAMONDS" data-price="60.00" data-points="1">
                     <div class="pkg-left">
                       <span class="pkg-icon-wrap">
                         <svg aria-hidden="true" focusable="false" viewBox="0 0 512 512">
@@ -1661,7 +1660,7 @@
                     <span class="pkg-price">60 RS</span>
                   </button>
 
-                  <button type="button" class="sm-device-package variation_list" id="1775" data-api-key="" data-price="105.00" data-points="1">
+                  <button type="button" class="sm-device-package variation_list" data-package="115 DIAMONDS" data-price="105.00" data-points="1">
                     <div class="pkg-left">
                       <span class="pkg-icon-wrap">
                         <svg aria-hidden="true" focusable="false" viewBox="0 0 512 512">
@@ -1673,7 +1672,7 @@
                     <span class="pkg-price">105 RS</span>
                   </button>
 
-                  <button type="button" class="sm-device-package variation_list" id="1776" data-api-key="" data-price="210.00" data-points="1">
+                  <button type="button" class="sm-device-package variation_list" data-package="240 DIAMONDS" data-price="210.00" data-points="1">
                     <div class="pkg-left">
                       <span class="pkg-icon-wrap">
                         <svg aria-hidden="true" focusable="false" viewBox="0 0 512 512">
@@ -1685,7 +1684,7 @@
                     <span class="pkg-price">210 RS</span>
                   </button>
 
-                  <button type="button" class="sm-device-package variation_list" id="1777" data-api-key="" data-price="525.00" data-points="1">
+                  <button type="button" class="sm-device-package variation_list" data-package="610 DIAMONDS" data-price="525.00" data-points="1">
                     <div class="pkg-left">
                       <span class="pkg-icon-wrap">
                         <svg aria-hidden="true" focusable="false" viewBox="0 0 512 512">
@@ -1697,7 +1696,7 @@
                     <span class="pkg-price">525 RS</span>
                   </button>
 
-                  <button type="button" class="sm-device-package variation_list" id="1778" data-api-key="" data-price="1035.00" data-points="1">
+                  <button type="button" class="sm-device-package variation_list" data-package="1240 DIAMONDS" data-price="1035.00" data-points="1">
                     <div class="pkg-left">
                       <span class="pkg-icon-wrap">
                         <svg aria-hidden="true" focusable="false" viewBox="0 0 512 512">
@@ -1709,7 +1708,7 @@
                     <span class="pkg-price">1035 RS</span>
                   </button>
 
-                  <button type="button" class="sm-device-package variation_list" id="1779" data-api-key="" data-price="2000.00" data-points="1">
+                  <button type="button" class="sm-device-package variation_list" data-package="2530 DIAMONDS" data-price="2000.00" data-points="1">
                     <div class="pkg-left">
                       <span class="pkg-icon-wrap">
                         <svg aria-hidden="true" focusable="false" viewBox="0 0 512 512">
@@ -1721,7 +1720,7 @@
                     <span class="pkg-price">2000 RS</span>
                   </button>
 
-                  <button type="button" class="sm-device-package variation_list" id="1780" data-api-key="" data-price="210.00" data-points="1">
+                  <button type="button" class="sm-device-package variation_list" data-package="WEEKLY MEMBERSHIP" data-price="210.00" data-points="1">
                     <div class="pkg-left">
                       <span class="pkg-icon-wrap">
                         <svg aria-hidden="true" focusable="false" viewBox="0 0 512 512">
@@ -1733,7 +1732,7 @@
                     <span class="pkg-price">210 RS</span>
                   </button>
 
-                  <button type="button" class="sm-device-package variation_list" id="1781" data-api-key="" data-price="1000.00" data-points="1">
+                  <button type="button" class="sm-device-package variation_list" data-package="MONTHLY MEMBERSHIP" data-price="1000.00" data-points="1">
                     <div class="pkg-left">
                       <span class="pkg-icon-wrap">
                         <svg aria-hidden="true" focusable="false" viewBox="0 0 512 512">
@@ -1745,7 +1744,7 @@
                     <span class="pkg-price">1000 RS</span>
                   </button>
 
-                  <button type="button" class="sm-device-package variation_list" id="1801" data-api-key="" data-price="60.00" data-points="1">
+                  <button type="button" class="sm-device-package variation_list" data-package="Weekly Lite" data-price="60.00" data-points="1">
                     <div class="pkg-left">
                       <span class="pkg-icon-wrap">
                         <svg aria-hidden="true" focusable="false" viewBox="0 0 512 512">
@@ -2396,8 +2395,22 @@
         let walletListenerRef = null;
         let isSubmittingOrder = false;
 
+        function formatDateNepal(now) {
+          const dd = String(now.getDate()).padStart(2, "0");
+          const mm = String(now.getMonth() + 1).padStart(2, "0");
+          const yyyy = now.getFullYear();
+          return dd + "/" + mm + "/" + yyyy;
+        }
+
+        function formatTimeNepal(now) {
+          const hh = String(now.getHours()).padStart(2, "0");
+          const min = String(now.getMinutes()).padStart(2, "0");
+          const ss = String(now.getSeconds()).padStart(2, "0");
+          return hh + ":" + min + ":" + ss;
+        }
+
         function getRequiredCost() {
-          const price = parseFloat(document.getElementById("variation_price")?.value || "0");
+          const price = parseFloat(document.getElementById("package_price")?.value || "0");
           const qty = parseInt(document.getElementById("quantity")?.value || "1", 10) || 1;
           if (isNaN(price) || price <= 0) return 0;
           return price * qty;
@@ -2519,6 +2532,18 @@
           });
         }
 
+        async function reserveNextOrderSerial() {
+          const counterRef = db.ref("orderCounter");
+          const result = await counterRef.transaction(function (currentVal) {
+            const nextVal = (typeof currentVal === "number" && currentVal >= 0) ? (currentVal + 1) : 1;
+            return nextVal;
+          });
+          if (!result.committed || typeof result.snapshot.val() !== "number") {
+            throw new Error("Could not allocate order serial number.");
+          }
+          return result.snapshot.val();
+        }
+
         if (checkoutForm) {
           checkoutForm.addEventListener("submit", async function (e) {
             e.preventDefault();
@@ -2529,14 +2554,13 @@
               return;
             }
 
-            const variationId = (document.getElementById("variation_id")?.value || "").trim();
-            const variationName = (document.getElementById("variation_name")?.value || "").trim();
+            const packageName = (document.getElementById("package_name")?.value || "").trim();
             const playerId = (document.getElementById("player_id")?.value || "").trim();
             const quantity = parseInt(document.getElementById("quantity")?.value || "1", 10) || 1;
-            const unitPrice = parseFloat(document.getElementById("variation_price")?.value || "0");
+            const unitPrice = parseFloat(document.getElementById("package_price")?.value || "0");
             const totalCost = unitPrice * quantity;
 
-            if (!variationId || isNaN(unitPrice) || unitPrice <= 0) {
+            if (!packageName || isNaN(unitPrice) || unitPrice <= 0) {
               window.toastr.error("Please select a recharge package first.");
               return;
             }
@@ -2561,7 +2585,8 @@
             try {
               const userRef = db.ref("users/" + currentUser.uid);
               let deducted = false;
-              let remainingBalance = 0;
+              let beforeBalance = 0;
+              let afterBalance = 0;
 
               await userRef.transaction(function (userData) {
                 const data = userData && typeof userData === "object" ? userData : {};
@@ -2573,11 +2598,12 @@
                 }
 
                 deducted = true;
-                remainingBalance = currentBal - totalCost;
+                beforeBalance = currentBal;
+                afterBalance = currentBal - totalCost;
                 if (hasWalletField || !Object.prototype.hasOwnProperty.call(data, "balance")) {
-                  data.wallet = remainingBalance;
+                  data.wallet = afterBalance;
                 } else {
-                  data.balance = remainingBalance;
+                  data.balance = afterBalance;
                 }
                 return data;
               });
@@ -2590,25 +2616,36 @@
                 return;
               }
 
+              const serialNumber = await reserveNextOrderSerial();
+              const orderKey = String(serialNumber);
+              const now = new Date();
               const orderPayload = {
+                serialNumber: serialNumber,
+                orderId: orderKey,
                 uid: currentUser.uid,
-                userEmail: currentUser.email || "",
+                userId: currentUser.uid,
+                email: currentUser.email || "",
+                playerId: playerId,
                 product: "FREEFIRE TOPUP",
-                variationId: variationId,
-                variationName: variationName,
+                packageName: packageName,
+                reason: "Free Fire Top Up (" + playerId + ") - " + packageName,
                 unitPrice: unitPrice,
                 quantity: quantity,
-                totalCost: totalCost,
-                playerId: playerId,
+                amount: totalCost,
+                beforeBalance: beforeBalance,
+                afterBalance: afterBalance,
+                type: "debit",
                 paymentMethod: document.getElementById("payment_method")?.value || "wallet",
                 status: "Pending",
-                createdAt: Date.now()
+                date: formatDateNepal(now),
+                time: formatTimeNepal(now),
+                timestamp: Date.now()
               };
 
-              await db.ref("orders/" + currentUser.uid).push(orderPayload);
+              await db.ref("orders/" + orderKey).set(orderPayload);
 
-              setWalletDisplay(remainingBalance);
-              window.toastr.success("Order placed! " + totalCost + " RS deducted from wallet.");
+              setWalletDisplay(afterBalance);
+              window.toastr.success("Order #" + serialNumber + " placed! " + totalCost + " RS deducted.");
               isSubmittingOrder = false;
               syncCheckoutButtonState();
             } catch (err) {
@@ -2718,17 +2755,10 @@
         const $gamePasswordError = $("#game_password_error");
         const $addMoneyInstruction = $('#add_money_instruction');
         const $wallet = $('#wallet');
-        const $walletBalance = $('#wallet_balance');
-        const $variationId = $('#variation_id');
-        const $variationName = $('#variation_name');
-        const $variationPrice = $('#variation_price');
+        const $packageName = $('#package_name');
+        const $packagePrice = $('#package_price');
         const $totalCost = $('#total_cost');
         const $paymentMethod = $('#payment_method');
-
-        function getWalletBalance() {
-          var val = parseFloat($walletBalance.text());
-          return isNaN(val) ? 0 : val;
-        }
 
         function showError($element, message) {
           if ($element.length) {
@@ -2781,12 +2811,12 @@
               }
             });
 
+            var pkgTitle = clickedVariation.data('package') || clickedVariation.find('.pkg-name').text().trim();
             $('#quantity').val("1");
-            $('#variation_id').val(clickedVariation.attr('id'));
-            $variationName.val(clickedVariation.find('.pkg-name').text().trim());
-            $('#variation_price').val(clickedVariation.data('price'));
+            $packageName.val(pkgTitle);
+            $packagePrice.val(clickedVariation.data('price'));
 
-            const unitCost = parseFloat($variationPrice.val());
+            const unitCost = parseFloat($packagePrice.val());
             if (!isNaN(unitCost)) {
               $totalCost.text((unitCost % 1 === 0) ? unitCost.toFixed(0) : unitCost.toFixed(2));
             } else {
@@ -2822,7 +2852,7 @@
             } else if ($(this).is('#increase')) {
               $qtyInput.val(currentValue + 1);
             }
-            const unitCost = parseFloat($variationPrice.val());
+            const unitCost = parseFloat($packagePrice.val());
             const newQuantity = parseInt($qtyInput.val(), 10) || 1;
             const newCost = unitCost * newQuantity;
             if (!isNaN(newCost)) {
