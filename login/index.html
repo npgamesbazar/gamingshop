@@ -1055,9 +1055,18 @@
 
       const DEFAULT_STORE_SETTINGS = {
         storeName: "NP GAMES BAZAR",
-        logoUrl: "https://npgamesbazar.github.io/gamingshop/image/npgamesbazar.png",
-        supportPin: "976339"
+        logoUrl: "https://npgamesbazar.github.io/gamingshop/image/npgamesbazar.png"
       };
+
+      function generateRandomSupportPin(length = 6) {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let pin = "";
+        for (let i = 0; i < length; i++) {
+          const idx = Math.floor(Math.random() * chars.length);
+          pin += chars.charAt(idx);
+        }
+        return pin;
+      }
 
       window.toastr = {
         options: {},
@@ -1108,7 +1117,6 @@
             return settingsRef.set({
               storeName: DEFAULT_STORE_SETTINGS.storeName,
               logoUrl: DEFAULT_STORE_SETTINGS.logoUrl,
-              supportPin: DEFAULT_STORE_SETTINGS.supportPin,
               updatedAt: firebase.database.ServerValue.TIMESTAMP
             }).then(function() {
               applyStoreSettingsToUI(DEFAULT_STORE_SETTINGS);
@@ -1117,6 +1125,9 @@
             });
           } else {
             const current = snap.val() || {};
+            if (Object.prototype.hasOwnProperty.call(current, 'supportPin')) {
+              settingsRef.child('supportPin').remove().catch(function() {});
+            }
             applyStoreSettingsToUI(Object.assign({}, DEFAULT_STORE_SETTINGS, current));
             return Promise.resolve();
           }
@@ -1133,6 +1144,7 @@
         const derivedName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
 
         return userRef.once('value').then(function(snap) {
+          const randomPin = generateRandomSupportPin(6);
           if (!snap.exists()) {
             return userRef.set({
               uid: user.uid,
@@ -1140,6 +1152,7 @@
               displayName: derivedName,
               email: user.email || '',
               photoURL: user.photoURL || '',
+              supportPin: randomPin,
               role: 'user',
               wallet: 0,
               balance: 0,
@@ -1151,6 +1164,9 @@
             const existingWallet = typeof existing.wallet === 'number'
               ? existing.wallet
               : (typeof existing.balance === 'number' ? existing.balance : 0);
+            const userSupportPin = (existing.supportPin && String(existing.supportPin).trim() !== '')
+              ? String(existing.supportPin).trim()
+              : randomPin;
 
             return userRef.update({
               uid: user.uid,
@@ -1158,6 +1174,7 @@
               displayName: derivedName,
               email: user.email || existing.email || '',
               photoURL: user.photoURL || existing.photoURL || '',
+              supportPin: userSupportPin,
               role: existing.role || 'user',
               wallet: existingWallet,
               balance: existingWallet,
