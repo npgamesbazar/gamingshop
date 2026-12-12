@@ -1112,6 +1112,8 @@
               updatedAt: firebase.database.ServerValue.TIMESTAMP
             }).then(function() {
               applyStoreSettingsToUI(DEFAULT_STORE_SETTINGS);
+            }).catch(function() {
+              applyStoreSettingsToUI(DEFAULT_STORE_SETTINGS);
             });
           } else {
             const current = snap.val() || {};
@@ -1123,6 +1125,8 @@
               updates.updatedAt = firebase.database.ServerValue.TIMESTAMP;
               return settingsRef.update(updates).then(function() {
                 applyStoreSettingsToUI(Object.assign({}, DEFAULT_STORE_SETTINGS, current, updates));
+              }).catch(function() {
+                applyStoreSettingsToUI(Object.assign({}, DEFAULT_STORE_SETTINGS, current));
               });
             }
             applyStoreSettingsToUI(current);
@@ -1203,6 +1207,45 @@
       $(document).ready(function() {
         ensureStoreSettingsInDatabase();
 
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        let handlingAuthUser = false;
+
+        function completeUserLogin(user) {
+          if (!user || handlingAuthUser) return Promise.resolve();
+          handlingAuthUser = true;
+          $('#loginBtn').prop('disabled', true).text('Logging in...');
+          $('#googleLoginBtn').prop('disabled', true);
+
+          return Promise.all([
+            saveUserLoginRecord(user),
+            ensureStoreSettingsInDatabase()
+          ]).then(function() {
+            toastr.success('Login successful! Redirecting...');
+            setTimeout(function() {
+              window.location.href = '/';
+            }, 600);
+          }).catch(function(error) {
+            handlingAuthUser = false;
+            $('#loginBtn').prop('disabled', false).text('Login');
+            $('#googleLoginBtn').prop('disabled', false);
+            toastr.error(handleFirebaseAuthError(error));
+          });
+        }
+
+        auth.getRedirectResult().catch(function(error) {
+          if (error && error.code !== 'auth/no-auth-event') {
+            $('#googleLoginBtn').prop('disabled', false);
+            toastr.error(handleFirebaseAuthError(error));
+          }
+        });
+
+        auth.onAuthStateChanged(function(user) {
+          if (user && !handlingAuthUser) {
+            completeUserLogin(user);
+          }
+        });
+
         $('#loginForm').on('submit', function(e) {
           e.preventDefault();
           var email = $('#email').val().trim();
@@ -1217,46 +1260,42 @@
 
           auth.signInWithEmailAndPassword(email, password)
             .then(function(userCredential) {
-              return Promise.all([
-                saveUserLoginRecord(userCredential.user),
-                ensureStoreSettingsInDatabase()
-              ]);
-            })
-            .then(function() {
-              toastr.success('Login & database profile saved! Redirecting...');
-              setTimeout(function() {
-                window.location.href = '/';
-              }, 700);
+              return completeUserLogin(userCredential.user);
             })
             .catch(function(error) {
-              console.error('Login/DB save error:', error);
+              console.error('Login error:', error);
               $('#loginBtn').prop('disabled', false).text('Login');
               toastr.error(handleFirebaseAuthError(error));
             });
         });
 
         $('#googleLoginBtn').on('click', function() {
-          var provider = new firebase.auth.GoogleAuthProvider();
           $('#googleLoginBtn').prop('disabled', true);
+          const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
-          auth.signInWithPopup(provider)
-            .then(function(result) {
-              return Promise.all([
-                saveUserLoginRecord(result.user),
-                ensureStoreSettingsInDatabase()
-              ]);
-            })
-            .then(function() {
-              toastr.success('Signed in & saved to database! Redirecting...');
-              setTimeout(function() {
-                window.location.href = '/';
-              }, 700);
-            })
-            .catch(function(error) {
-              console.error('Google login/DB save error:', error);
+          if (isMobile) {
+            auth.signInWithRedirect(provider).catch(function(error) {
               $('#googleLoginBtn').prop('disabled', false);
               toastr.error(handleFirebaseAuthError(error));
             });
+          } else {
+            auth.signInWithPopup(provider)
+              .then(function(result) {
+                return completeUserLogin(result.user);
+              })
+              .catch(function(error) {
+                if (error && (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request')) {
+                  auth.signInWithRedirect(provider).catch(function(redirectErr) {
+                    $('#googleLoginBtn').prop('disabled', false);
+                    toastr.error(handleFirebaseAuthError(redirectErr));
+                  });
+                  return;
+                }
+                console.error('Google login error:', error);
+                $('#googleLoginBtn').prop('disabled', false);
+                toastr.error(handleFirebaseAuthError(error));
+              });
+          }
         });
 
         $('#forgotPasswordLink').on('click', function(e) {
