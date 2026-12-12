@@ -430,7 +430,7 @@ img {
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-  background: transparent;
+  background: #2563EB;
 }
 
 .slider-track {
@@ -446,6 +446,7 @@ img {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  overflow: hidden;
 }
 
 @media (max-width: 768px) {
@@ -460,7 +461,60 @@ img {
   }
 }
 
+.slide-fallback-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 48px;
+  color: #ffffff;
+  z-index: 1;
+}
+
+.slide-fallback-card.theme-1 {
+  background: linear-gradient(120deg, #1d4ed8 0%, #2563eb 60%, #3b82f6 100%);
+}
+
+.slide-fallback-card.theme-2 {
+  background: linear-gradient(120deg, #1e40af 0%, #2563eb 55%, #0284c7 100%);
+}
+
+.slide-fallback-card.theme-3 {
+  background: linear-gradient(120deg, #172554 0%, #1d4ed8 55%, #2563eb 100%);
+}
+
+.slide-fallback-title {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.4px;
+  margin: 0 0 6px;
+}
+
+.slide-fallback-sub {
+  font-size: 14px;
+  font-weight: 600;
+  color: #dbeafe;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .slide-fallback-card {
+    padding: 14px 38px;
+  }
+  .slide-fallback-title {
+    font-size: 18px;
+  }
+  .slide-fallback-sub {
+    font-size: 11px;
+  }
+}
+
 .slide-item img {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1491,13 +1545,25 @@ img {
     <section class="slider-wrapper" id="heroSliderSection" aria-label="Featured Banners">
       <div class="slider-track" id="sliderTrack">
         <div class="slide-item">
-          <img id="slideImg1" src="https://roshantamang2.com.np/image1.png" data-banner-title="NP GAMES BAZAR" data-banner-sub="VERIFIED &amp; TRUSTED GAMING STORE" data-banner-c1="#1d4ed8" data-banner-c2="#2563eb" alt="Banner 1" draggable="false">
+          <div class="slide-fallback-card theme-1">
+            <h2 class="slide-fallback-title">NP GAMES BAZAR</h2>
+            <p class="slide-fallback-sub">VERIFIED &amp; TRUSTED GAMING STORE</p>
+          </div>
+          <img id="slideImg1" src="https://roshantamang2.com.np/image1.png" alt="Banner 1" draggable="false" style="display:none;">
         </div>
         <div class="slide-item">
-          <img id="slideImg2" src="https://roshantamang2.com.np/image2.png" data-banner-title="INSTANT AUTO DELIVERY" data-banner-sub="DIAMONDS, UC, VOUCHERS &amp; CREDITS" data-banner-c1="#2563eb" data-banner-c2="#3b82f6" alt="Banner 2" draggable="false">
+          <div class="slide-fallback-card theme-2">
+            <h2 class="slide-fallback-title">INSTANT AUTO DELIVERY</h2>
+            <p class="slide-fallback-sub">DIAMONDS, UC, VOUCHERS &amp; CREDITS</p>
+          </div>
+          <img id="slideImg2" src="https://roshantamang2.com.np/image2.png" alt="Banner 2" draggable="false" style="display:none;">
         </div>
         <div class="slide-item">
-          <img id="slideImg3" src="https://roshantamang2.com.np/image3.png" data-banner-title="24/7 CUSTOMER SUPPORT" data-banner-sub="FAST &amp; RELIABLE TOP-UP ANYTIME" data-banner-c1="#1e40af" data-banner-c2="#2563eb" alt="Banner 3" draggable="false">
+          <div class="slide-fallback-card theme-3">
+            <h2 class="slide-fallback-title">24/7 CUSTOMER SUPPORT</h2>
+            <p class="slide-fallback-sub">FAST &amp; RELIABLE TOP-UP ANYTIME</p>
+          </div>
+          <img id="slideImg3" src="https://roshantamang2.com.np/image3.png" alt="Banner 3" draggable="false" style="display:none;">
         </div>
       </div>
 
@@ -2238,44 +2304,13 @@ img {
   const prevBtn = document.getElementById("prevSlideBtn");
   const nextBtn = document.getElementById("nextSlideBtn");
 
-  let activeSlideItems = [];
+  const slideItems = Array.from(track.querySelectorAll(".slide-item"));
   let currentIndex = 0;
 
-  function buildLocalBannerDataUri(title, subtitle, c1, c2) {
-    const safeTitle = String(title || "NP GAMES BAZAR").replace(/[<>&"]/g, "");
-    const safeSub = String(subtitle || "VERIFIED & TRUSTED STORE").replace(/[<>&"]/g, "");
-    const svg =
-      '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">' +
-      '<defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">' +
-      '<stop offset="0%" stop-color="' + (c1 || "#1d4ed8") + '"/>' +
-      '<stop offset="100%" stop-color="' + (c2 || "#2563eb") + '"/>' +
-      '</linearGradient></defs>' +
-      '<rect width="1200" height="360" fill="url(#bg)"/>' +
-      '<circle cx="1050" cy="70" r="170" fill="#ffffff" fill-opacity="0.08"/>' +
-      '<circle cx="960" cy="310" r="120" fill="#ffffff" fill-opacity="0.06"/>' +
-      '<text x="64" y="155" fill="#ffffff" font-family="Arial, sans-serif" font-size="44" font-weight="bold">' + safeTitle + '</text>' +
-      '<text x="64" y="212" fill="#dbeafe" font-family="Arial, sans-serif" font-size="24">' + safeSub + '</text>' +
-      '</svg>';
-    return "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg)));
-  }
-
-  function rebuildSliderVisibility() {
-    const allItems = Array.from(track.querySelectorAll(".slide-item"));
-    activeSlideItems = allItems.filter(item => {
-      const img = item.querySelector("img");
-      return img && img.style.display !== "none" && img.getAttribute("src");
-    });
-
-    if (activeSlideItems.length === 0) {
-      sliderSection.style.display = "none";
-      return;
-    }
-
-    sliderSection.style.display = "block";
+  function initSlider() {
+    if (slideItems.length === 0) return;
     dotsWrap.innerHTML = "";
-
-    activeSlideItems.forEach((item, idx) => {
-      item.style.display = "block";
+    slideItems.forEach((_, idx) => {
       const dot = document.createElement("button");
       dot.type = "button";
       dot.className = "slider-dot" + (idx === 0 ? " active" : "");
@@ -2283,18 +2318,12 @@ img {
       dot.addEventListener("click", () => goToSlide(idx));
       dotsWrap.appendChild(dot);
     });
-
-    const showNav = activeSlideItems.length > 1;
-    prevBtn.style.display = showNav ? "flex" : "none";
-    nextBtn.style.display = showNav ? "flex" : "none";
-    dotsWrap.style.display = showNav ? "flex" : "none";
-
     goToSlide(0);
   }
 
   function goToSlide(index) {
-    if (activeSlideItems.length === 0) return;
-    currentIndex = (index + activeSlideItems.length) % activeSlideItems.length;
+    if (slideItems.length === 0) return;
+    currentIndex = (index + slideItems.length) % slideItems.length;
     track.style.transform = "translateX(-" + (currentIndex * 100) + "%)";
     const dots = Array.from(dotsWrap.querySelectorAll(".slider-dot"));
     dots.forEach((dot, i) => {
@@ -2302,32 +2331,9 @@ img {
     });
   }
 
-  function bindHideWhenMissing(imgEl, onDone) {
-    let triedLocalFallback = false;
-
-    function applyLocalBanner() {
-      if (triedLocalFallback || !imgEl.id || !imgEl.id.startsWith("slideImg")) {
-        return false;
-      }
-      triedLocalFallback = true;
-      imgEl.src = buildLocalBannerDataUri(
-        imgEl.getAttribute("data-banner-title"),
-        imgEl.getAttribute("data-banner-sub"),
-        imgEl.getAttribute("data-banner-c1"),
-        imgEl.getAttribute("data-banner-c2")
-      );
-      return true;
-    }
-
+  function bindHideWhenMissing(imgEl) {
     function hideImg() {
-      if (applyLocalBanner()) return;
-      imgEl.removeAttribute("src");
       imgEl.style.display = "none";
-      const slideItem = imgEl.closest(".slide-item");
-      if (slideItem) {
-        slideItem.style.display = "none";
-      }
-      if (typeof onDone === "function") onDone();
     }
 
     function showImg() {
@@ -2336,7 +2342,6 @@ img {
         return;
       }
       imgEl.style.display = "block";
-      if (typeof onDone === "function") onDone();
     }
 
     imgEl.addEventListener("error", hideImg);
@@ -2345,10 +2350,8 @@ img {
     if (imgEl.complete) {
       if (imgEl.naturalWidth && imgEl.naturalHeight) {
         showImg();
-      } else if (imgEl.getAttribute("src")) {
-        hideImg();
       } else {
-        applyLocalBanner();
+        hideImg();
       }
     }
   }
@@ -2356,33 +2359,19 @@ img {
   document.querySelectorAll("img").forEach(img => {
     if (
       img.id === "headerLogoPng" ||
-      img.id.startsWith("slideImg") ||
       img.id === "headerGoogleAvatar" ||
       img.id === "drawerGoogleAvatar"
     ) {
       return;
     }
-    bindHideWhenMissing(img, null);
+    bindHideWhenMissing(img);
   });
 
   const logoImg = document.getElementById("headerLogoPng");
-  logoImg.style.display = "none";
-  bindHideWhenMissing(logoImg, null);
+  bindHideWhenMissing(logoImg);
 
-  const slideImgs = [
-    document.getElementById("slideImg1"),
-    document.getElementById("slideImg2"),
-    document.getElementById("slideImg3")
-  ];
-
-  slideImgs.forEach(img => {
-    img.style.display = "none";
-    const wrap = img.closest(".slide-item");
-    if (wrap) wrap.style.display = "none";
-    bindHideWhenMissing(img, rebuildSliderVisibility);
-  });
-
-  sliderSection.style.display = "none";
+  sliderSection.style.display = "block";
+  initSlider();
 
   [logoImg, track].forEach(el => {
     if (!el) return;
@@ -2401,7 +2390,7 @@ img {
   nextBtn.addEventListener("click", () => goToSlide(currentIndex + 1));
 
   setInterval(() => {
-    if (activeSlideItems.length > 1) {
+    if (slideItems.length > 1) {
       goToSlide(currentIndex + 1);
     }
   }, 4000);
