@@ -2,20 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Account - bikramthingtamang.com.np</title>
+  <title>Account - NP GAMES BAZAR</title>
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <meta name="description" content="Manage your profile, wallet balance, coins, and orders at bikramthingtamang.com.np.">
+  <meta name="description" content="Manage your profile, wallet balance, coins, and orders at NP GAMES BAZAR.">
   <meta name="csrf-token" content="rJZJdaW1Ud0cDVOEF5gOQZ0Y2kGtIhOHQHKBPora">
   <link rel="shortcut icon" type="image/png" href="https://alicstore.com/uploads/settings/01M2EWZ3ETX2MHK8T9BASKYJFQ.png">
   <link rel="manifest" href="https://bikramthingtamang.com.np/manifest.json">
   <meta name="theme-color" content="#2563EB">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="application-name" content="bikramthingtamang.com.np">
+  <meta name="application-name" content="NP GAMES BAZAR">
   <link rel="icon" sizes="512x512" href="https://alicstore.com/uploads/settings/01M0AG1YXMKT35VVNKPN6TZHTZ.jpg">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="bikramthingtamang.com.np">
+  <meta name="apple-mobile-web-app-title" content="NP GAMES BAZAR">
   <link rel="apple-touch-icon" href="https://alicstore.com/uploads/settings/01M0AG1YXMKT35VVNKPN6TZHTZ.jpg">
   <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
 
@@ -32,7 +32,6 @@
       --footer-color: #f4f7fb;
       --footer-font-color: #111827;
       --content-box-color: #ffffff;
-      --background-image: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
     }
 
     *, *::before, *::after {
@@ -47,7 +46,7 @@
       overflow-x: hidden;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--primary-font-color);
-      background-color: var(--background-color);
+      background-image: linear-gradient(350deg, rgb(244, 249, 255), rgba(237, 244, 255, 0.85));
       -webkit-text-size-adjust: 100%;
     }
 
@@ -66,7 +65,7 @@
       width: 100%;
       max-width: 100vw;
       overflow-x: hidden;
-      background-color: #ffffff;
+      background-image: linear-gradient(350deg, rgb(244, 249, 255), rgba(237, 244, 255, 0.85));
       display: flex;
       flex-direction: column;
     }
@@ -113,7 +112,6 @@
       }
     }
 
-    /* Store logo (NP GAMES BAZAR) */
     .brand-logo-wrap {
       display: inline-flex;
       align-items: center;
@@ -122,6 +120,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      cursor: pointer;
     }
 
     .brand-logo-img {
@@ -179,7 +178,6 @@
       color: var(--theme-color);
     }
 
-    /* Logged-out Login Button */
     .btn-login {
       display: inline-flex;
       align-items: center;
@@ -211,11 +209,10 @@
       border-color: var(--theme-dark);
     }
 
-    /* Logged-in Wallet + Winter Frost Profile Avatar */
     .auth-header-box {
       display: none;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
     }
 
     .auth-header-box.active {
@@ -249,7 +246,26 @@
       transform: translateY(-1px);
     }
 
-    /* Winter Frost Profile Avatar Badge */
+    .header-logout-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .header-logout-btn:hover {
+      background-color: #dbeafe;
+    }
+
     .header-avatar-badge {
       position: relative;
       width: 38px;
@@ -337,7 +353,6 @@
       }
     }
 
-    /* SHARED PNG BANNER BACKGROUND FOR ALL USERS */
     .profile-banner {
       height: 98px;
       background-color: #0f294a;
@@ -400,7 +415,7 @@
       width: 72px;
       height: 72px;
       border-radius: 14px;
-      background: linear-gradient(145deg, #0284c7 0%, #0d9488 100%);
+      background: linear-gradient(145deg, #0284c7 0%, #2563EB 100%);
       color: #ffffff;
       font-size: 31px;
       font-weight: 800;
@@ -805,7 +820,7 @@
 
     /* STAY CONNECTED & SUPPORT CENTER SECTION */
     .support-connect-section {
-      background-color: #ffffff;
+      background-color: var(--footer-color);
       color: var(--footer-font-color);
       padding: 20px 16px 16px;
       border-top: 1px solid #e5e7eb;
@@ -989,7 +1004,7 @@
 
     /* FOOTER */
     .site-footer {
-      background-color: #ffffff;
+      background-color: var(--footer-color);
       color: var(--footer-font-color);
       padding: 8px 14px 16px;
       width: 100%;
@@ -1306,10 +1321,10 @@
   <div class="body-bg">
     <header class="header" id="stickyHeader">
       <div class="header-inner">
-        <!-- Store logo (NP GAMES BAZAR) -->
-        <div class="brand-logo-wrap" id="brandLogoWrap" aria-label="Store Logo">
+        <!-- Store logo click -> Home (/) -->
+        <a href="/" class="brand-logo-wrap" id="brandLogoWrap" aria-label="NP GAMES BAZAR Home">
           <img id="headerLogoPng" src="https://npgamesbazar.github.io/gamingshop/image/npgamesbazar.png" alt="NP GAMES BAZAR" class="brand-logo-img" draggable="false">
-        </div>
+        </a>
 
         <div class="header-right">
           <div class="nav-links">
@@ -1320,11 +1335,13 @@
           <!-- Logged-out Login Button -->
           <a href="https://bikramthingtamang.com.np/login" class="btn-login" id="headerLoginBtn">Login</a>
 
-          <!-- Logged-in Wallet + Winter Frost Profile Avatar -->
+          <!-- Logged-in Wallet + Logout + Winter Frost Profile Avatar -->
           <div class="auth-header-box" id="authHeaderBox">
-            <a href="/balance" class="header-balance-badge" id="headerBalanceBadge">
+            <a href="/add-fund" class="header-balance-badge" id="headerBalanceBadge">
               <span id="headerBalanceText">0 RS</span>
             </a>
+
+            <button type="button" class="header-logout-btn" id="headerLogoutBtn" title="Logout">Logout</button>
 
             <span class="header-avatar-badge" id="headerAvatarBadge" title="Winter Frost">
               <img id="headerGoogleAvatar" src="" alt="Profile Photo" referrerpolicy="no-referrer" style="display:none;">
@@ -1462,7 +1479,7 @@
               </svg>
             </a>
 
-            <a href="mailto:bikramthingtamang.com.np@gmail.com" aria-label="Email" class="social-card">
+            <a href="mailto:abhisheknabik01@gmail.com" aria-label="Email" class="social-card">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                 <polyline points="22,6 12,13 2,6"></polyline>
@@ -1557,8 +1574,8 @@
 
     <footer class="site-footer">
       <div class="footer-copy">
-        &copy; Copyright 2026 bikramthingtamang.com.np . All Rights Reserved. Developed by
-        <a href="/dev" style="font-weight: 700; margin-left: 4px; color: #111827;">Android Artist</a>
+        &copy; Copyright 2026 . All Rights Reserved.
+        <a href="/" style="font-weight: 700; margin-left: 4px; color: #111827;">NP GAMES BAZAR</a>
       </div>
     </footer>
 
@@ -1579,7 +1596,7 @@
         <span>My Orders</span>
       </a>
 
-      <a href="/balance" class="nav-tab-center">
+      <a href="/add-fund" class="nav-tab-center">
         <span class="nav-plus-btn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="12" y1="5" x2="12" y2="19"/>
@@ -1731,10 +1748,6 @@
         logoImg.addEventListener("error", function () {
           logoImg.style.display = "none";
         });
-        logoImg.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-        });
         logoImg.addEventListener("contextmenu", function (e) {
           e.preventDefault();
         });
@@ -1835,7 +1848,7 @@
           : guestProfile.name;
 
         const email = isSignedIn
-          ? ((userData && userData.email) || authUser.email || 'bikramthingtamang.com.np@gmail.com')
+          ? ((userData && userData.email) || authUser.email || 'user@gmail.com')
           : guestProfile.email;
 
         const phone = isSignedIn
@@ -1987,6 +2000,18 @@
           toastr.error(err.message || 'Could not exchange coins.');
         });
       });
+
+      const headerLogoutBtn = document.getElementById('headerLogoutBtn');
+      if (headerLogoutBtn) {
+        headerLogoutBtn.addEventListener('click', async function() {
+          try {
+            await auth.signOut();
+            toastr.info('Logged out.');
+          } catch (err) {
+            toastr.error(err.message || 'Logout failed.');
+          }
+        });
+      }
 
       function setHeaderAuthState(isLoggedIn) {
         const logoWrap = document.getElementById('brandLogoWrap');
