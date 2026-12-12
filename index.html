@@ -70,7 +70,7 @@ img {
 .body-bg {
   min-height: 100vh;
   background-image: linear-gradient(350deg, rgb(244, 249, 255), rgba(237, 244, 255, 0.85));
-  padding-bottom: 24px;
+  padding-bottom: 76px;
 }
 
 /* Header & Navigation */
@@ -111,9 +111,9 @@ img {
 }
 
 .brand-logo-img {
-  height: 50px;
+  height: 46px;
   width: auto;
-  max-width: 300px;
+  max-width: 240px;
   object-fit: contain;
   pointer-events: none;
   user-select: none;
@@ -167,7 +167,7 @@ img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 12px;
+  padding: 6px 13px;
   border-radius: 7px;
   background-color: var(--theme-color);
   border: 1.5px solid var(--theme-color);
@@ -186,25 +186,240 @@ img {
   border-color: var(--theme-dark);
 }
 
-.btn-logout {
+/* Logged-in Header Wallet & Google Avatar */
+.auth-header-box {
+  display: none;
+  align-items: center;
+  gap: 9px;
+}
+
+.auth-header-box.active {
+  display: inline-flex;
+}
+
+.wallet-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--theme-color);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  transition: background-color 0.18s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.wallet-pill-btn:hover {
+  background: var(--theme-dark);
+  transform: translateY(-1px);
+}
+
+.user-avatar-trigger {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  padding: 2px;
+  border: 2px solid #93c5fd;
+  background: #ffffff;
+  cursor: pointer;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 10px;
-  border-radius: 7px;
-  background-color: #fee2e2;
-  border: 1px solid #fecaca;
-  color: #b91c1c;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
   flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+
+.user-avatar-trigger img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #2563EB;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Slide-Out Account Drawer */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 20000;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.drawer-backdrop.open {
+  display: block;
+  opacity: 1;
+}
+
+.account-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(330px, 86vw);
+  height: 100vh;
+  background: #ffffff;
+  z-index: 20001;
+  transform: translateX(100%);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  box-shadow: -8px 0 28px rgba(15, 23, 42, 0.18);
+  padding: 20px 18px 28px;
+}
+
+.account-drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.drawer-avatar-ring {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  padding: 2px;
+  border: 2px solid #93c5fd;
+  background: #ffffff;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.drawer-avatar-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.drawer-user-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.drawer-greeting {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drawer-email {
+  font-size: 12px;
+  color: #475569;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drawer-logout-wrap {
+  margin: 14px 0 16px;
+}
+
+.drawer-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #2563EB;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.btn-logout:hover {
-  background-color: #fecaca;
+.drawer-logout-btn:hover {
+  background: #1d4ed8;
+}
+
+.drawer-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.drawer-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px;
+  border-radius: 8px;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.drawer-menu-item:hover {
+  background: #eff6ff;
+  color: #2563EB;
+}
+
+.drawer-menu-item svg {
+  width: 19px;
+  height: 19px;
+  color: #334155;
+  flex-shrink: 0;
+}
+
+.drawer-divider {
+  height: 1px;
+  background: #f1f5f9;
+  margin: 10px 0;
+}
+
+.drawer-support-btn {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 16px;
+  background: #2563EB;
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.drawer-support-btn:hover {
+  background: #1d4ed8;
 }
 
 /* Custom Built-in Slider */
@@ -819,7 +1034,7 @@ img {
 .site-footer {
   background: #f4f7fb;
   color: var(--footer-font-color);
-  padding: 24px 16px 76px;
+  padding: 24px 16px 20px;
   border-top: 1px solid #e2e8f0;
 }
 
@@ -969,8 +1184,8 @@ img {
 /* Floating Help Button */
 .fab-container-two {
   position: fixed;
-  bottom: 74px;
-  right: 22px;
+  bottom: 84px;
+  right: 16px;
   z-index: 9999;
   display: flex;
   flex-direction: column;
@@ -979,8 +1194,8 @@ img {
 }
 
 .fab-bubble-two {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   display: none;
   align-items: center;
@@ -1039,8 +1254,8 @@ img {
 }
 
 .fab-toggle-two {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: #2563EB;
   color: #ffffff;
@@ -1058,39 +1273,67 @@ img {
   transform: scale(1.04);
 }
 
-/* Bottom Home Navigation Bar */
+/* Bottom Navigation Bar (5-Item With Center Balance +) */
 .bottom-nav-bar {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 56px;
+  height: 60px;
   background: #ffffff;
   border-top: 1px solid #e5e7eb;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   align-items: center;
-  justify-content: center;
   z-index: 10000;
   box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
 }
 
 .bottom-nav-item {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 76px;
   height: 100%;
   color: #6b7280;
   font-size: 11px;
   font-weight: 500;
   transition: color 0.18s ease;
+  position: relative;
 }
 
 .bottom-nav-item.active,
 .bottom-nav-item:hover {
   color: #2563EB;
+}
+
+.bottom-balance-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  padding-bottom: 5px;
+  color: #4b5563;
+  font-size: 11px;
+  font-weight: 600;
+  position: relative;
+}
+
+.bottom-balance-circle {
+  position: absolute;
+  top: -18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #2563EB;
+  border: 3px solid #ffffff;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
 }
 </style>
 </head>
@@ -1109,12 +1352,139 @@ img {
           <div class="nav-links">
             <a href="https://alicstore.com/contact-us" class="nav-link" target="_blank" rel="noopener">Contact Us</a>
           </div>
+
+          <!-- Logged-out Login Button -->
           <a href="https://bikramthingtamang.com.np/login" class="btn-login" id="headerLoginBtn">Login</a>
-          <button type="button" class="btn-logout" id="headerLogoutBtn" style="display:none;">Logout</button>
+
+          <!-- Logged-in Wallet + Google Photo -->
+          <div class="auth-header-box" id="authHeaderBox">
+            <button type="button" class="wallet-pill-btn" id="headerWalletBtn" title="Wallet Balance">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+              </svg>
+              <span id="headerWalletText">0 RS</span>
+            </button>
+
+            <button type="button" class="user-avatar-trigger" id="headerAvatarBtn" aria-label="Open Account Menu" title="Account Menu">
+              <img id="headerGoogleAvatar" src="" alt="Google Profile" referrerpolicy="no-referrer" style="display:none;">
+              <span id="headerAvatarFallback" class="user-avatar-fallback">U</span>
+            </button>
+          </div>
         </div>
       </nav>
     </div>
   </header>
+
+  <!-- Drawer Backdrop & Slide-Out Account Menu -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="account-drawer" id="accountDrawer" aria-label="Account Menu">
+    <div class="drawer-profile-header">
+      <div class="drawer-avatar-ring">
+        <img id="drawerGoogleAvatar" src="" alt="Profile Photo" referrerpolicy="no-referrer" style="display:none;">
+        <span id="drawerAvatarFallback" class="user-avatar-fallback">U</span>
+      </div>
+      <div class="drawer-user-meta">
+        <div class="drawer-greeting" id="drawerGreeting">Hi, User</div>
+        <div class="drawer-email" id="drawerEmail">user@gmail.com</div>
+      </div>
+    </div>
+
+    <div class="drawer-logout-wrap">
+      <button type="button" class="drawer-logout-btn" id="drawerLogoutBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
+          <line x1="12" y1="2" x2="12" y2="12"/>
+        </svg>
+        <span>Logout</span>
+      </button>
+    </div>
+
+    <div class="drawer-menu-list">
+      <a href="/profile" class="drawer-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5"/>
+          <path d="M5 9.5V19a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1V9.5"/>
+        </svg>
+        <span>My Account</span>
+      </a>
+
+      <a href="/orders" class="drawer-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>My Orders</span>
+      </a>
+
+      <a href="/codes" class="drawer-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        <span>My Codes</span>
+      </a>
+
+      <a href="/transactions" class="drawer-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/>
+          <line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/>
+          <line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+        </svg>
+        <span>My Transactions</span>
+      </a>
+
+      <a href="/add-fund" class="drawer-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/>
+          <line x1="9" y1="12" x2="15" y2="12"/>
+        </svg>
+        <span>Add Fund</span>
+      </a>
+
+      <a href="/coin-exchange" class="drawer-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+          <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+        </svg>
+        <span>Coin Exchange</span>
+      </a>
+
+      <a href="/player-checker" class="drawer-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Player Checker</span>
+      </a>
+
+      <a href="/pubg-uc-redeem" class="drawer-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+        </svg>
+        <span>PUBG UC REEDEM</span>
+      </a>
+
+      <div class="drawer-divider"></div>
+
+      <a href="https://alicstore.com/contact-us" target="_blank" rel="noopener" class="drawer-menu-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>Contact Us</span>
+      </a>
+    </div>
+
+    <a href="https://wa.me/+9779763397430" target="_blank" rel="noopener" class="drawer-support-btn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+      </svg>
+      <span>Support</span>
+    </a>
+  </aside>
 
   <main class="container">
     <!-- Slider -->
@@ -1648,14 +2018,49 @@ img {
   </div>
 </div>
 
-<!-- Bottom Home Navigation Bar -->
+<!-- Bottom Navigation Bar -->
 <nav class="bottom-nav-bar" aria-label="Bottom Navigation">
-  <a href="/" class="bottom-nav-item active" id="bottomHomeBtn" aria-label="Home">
-    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <a href="/" class="bottom-nav-item active" id="bottomHomeBtn">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M3 10.5L12 3l9 7.5"/>
       <path d="M5 9.5V19a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1V9.5"/>
     </svg>
     <span>Home</span>
+  </a>
+
+  <a href="/orders" class="bottom-nav-item" id="bottomOrdersBtn">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+    </svg>
+    <span>My Orders</span>
+  </a>
+
+  <a href="/add-fund" class="bottom-balance-item" id="bottomBalanceBtn">
+    <span class="bottom-balance-circle">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+    </span>
+    <span>Balance</span>
+  </a>
+
+  <a href="/codes" class="bottom-nav-item" id="bottomCodesBtn">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+      <line x1="16" y1="13" x2="8" y2="13"/>
+      <line x1="16" y1="17" x2="8" y2="17"/>
+    </svg>
+    <span>My Codes</span>
+  </a>
+
+  <a href="https://bikramthingtamang.com.np/login" class="bottom-nav-item" id="bottomAccountBtn">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+      <circle cx="12" cy="7" r="4"/>
+    </svg>
+    <span id="bottomAccountLabel">Account</span>
   </a>
 </nav>
 
@@ -1670,9 +2075,12 @@ img {
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
 <script>
 (function () {
+  const LOGIN_URL = "https://bikramthingtamang.com.np/login";
+
   const firebaseConfig = {
     apiKey: "AIzaSyCW1AClfxeCcJApDqyEPu8XGrePuugbCJg",
     authDomain: "np-games-bazar.firebaseapp.com",
@@ -1688,30 +2096,136 @@ img {
     firebase.initializeApp(firebaseConfig);
   }
   const auth = firebase.auth();
+  const db = firebase.database();
 
   const headerLoginBtn = document.getElementById("headerLoginBtn");
-  const headerLogoutBtn = document.getElementById("headerLogoutBtn");
+  const authHeaderBox = document.getElementById("authHeaderBox");
+  const headerWalletBtn = document.getElementById("headerWalletBtn");
+  const headerWalletText = document.getElementById("headerWalletText");
+  const headerAvatarBtn = document.getElementById("headerAvatarBtn");
+  const headerGoogleAvatar = document.getElementById("headerGoogleAvatar");
+  const headerAvatarFallback = document.getElementById("headerAvatarFallback");
 
-  auth.onAuthStateChanged((user) => {
-    if (!headerLoginBtn || !headerLogoutBtn) return;
-    if (user) {
-      const label = user.displayName
-        ? user.displayName.split(" ")[0]
-        : (user.email ? user.email.split("@")[0] : "Account");
-      headerLoginBtn.textContent = label;
-      headerLoginBtn.setAttribute("href", "/profile");
-      headerLogoutBtn.style.display = "inline-flex";
+  const drawer = document.getElementById("accountDrawer");
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const drawerGoogleAvatar = document.getElementById("drawerGoogleAvatar");
+  const drawerAvatarFallback = document.getElementById("drawerAvatarFallback");
+  const drawerGreeting = document.getElementById("drawerGreeting");
+  const drawerEmail = document.getElementById("drawerEmail");
+  const drawerLogoutBtn = document.getElementById("drawerLogoutBtn");
+  const bottomAccountBtn = document.getElementById("bottomAccountBtn");
+  const bottomAccountLabel = document.getElementById("bottomAccountLabel");
+
+  let walletListenerRef = null;
+
+  function openDrawer() {
+    if (!drawer || !drawerBackdrop) return;
+    drawerBackdrop.classList.add("open");
+    drawer.classList.add("open");
+  }
+
+  function closeDrawer() {
+    if (!drawer || !drawerBackdrop) return;
+    drawer.classList.remove("open");
+    drawerBackdrop.classList.remove("open");
+  }
+
+  if (headerLoginBtn) {
+    headerLoginBtn.setAttribute("href", LOGIN_URL);
+  }
+  if (headerAvatarBtn) {
+    headerAvatarBtn.addEventListener("click", openDrawer);
+  }
+  if (drawerBackdrop) {
+    drawerBackdrop.addEventListener("click", closeDrawer);
+  }
+  if (headerWalletBtn) {
+    headerWalletBtn.addEventListener("click", function () {
+      window.location.href = "/add-fund";
+    });
+  }
+
+  function applyAvatar(imgEl, fallbackEl, photoURL, initial) {
+    fallbackEl.textContent = initial;
+    if (photoURL) {
+      imgEl.onload = function () {
+        imgEl.style.display = "block";
+        fallbackEl.style.display = "none";
+      };
+      imgEl.onerror = function () {
+        imgEl.style.display = "none";
+        fallbackEl.style.display = "flex";
+      };
+      imgEl.src = photoURL;
     } else {
-      headerLoginBtn.textContent = "Login";
-      headerLoginBtn.setAttribute("href", "/login");
-      headerLogoutBtn.style.display = "none";
+      imgEl.removeAttribute("src");
+      imgEl.style.display = "none";
+      fallbackEl.style.display = "flex";
+    }
+  }
+
+  function detachWalletListener() {
+    if (walletListenerRef) {
+      walletListenerRef.off();
+      walletListenerRef = null;
+    }
+  }
+
+  auth.onAuthStateChanged(function (user) {
+    detachWalletListener();
+
+    if (user) {
+      if (headerLoginBtn) headerLoginBtn.style.display = "none";
+      if (authHeaderBox) authHeaderBox.classList.add("active");
+
+      const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "User");
+      const initial = displayName.charAt(0).toUpperCase() || "U";
+      const photoURL = user.photoURL || "";
+
+      applyAvatar(headerGoogleAvatar, headerAvatarFallback, photoURL, initial);
+      applyAvatar(drawerGoogleAvatar, drawerAvatarFallback, photoURL, initial);
+
+      if (drawerGreeting) drawerGreeting.textContent = "Hi, " + displayName;
+      if (drawerEmail) drawerEmail.textContent = user.email || "";
+
+      if (bottomAccountBtn && bottomAccountLabel) {
+        bottomAccountLabel.textContent = "Account";
+        bottomAccountBtn.setAttribute("href", "/profile");
+      }
+
+      if (headerWalletText) headerWalletText.textContent = "0 RS";
+
+      walletListenerRef = db.ref("users/" + user.uid);
+      walletListenerRef.on("value", function (snap) {
+        const data = snap.val() || {};
+        const rawWallet = data.wallet !== undefined ? data.wallet : (data.balance !== undefined ? data.balance : 0);
+        const amount = Number(rawWallet) || 0;
+        if (headerWalletText) {
+          headerWalletText.textContent = amount + " RS";
+        }
+      }, function () {
+        if (headerWalletText) headerWalletText.textContent = "0 RS";
+      });
+    } else {
+      closeDrawer();
+      if (headerLoginBtn) {
+        headerLoginBtn.style.display = "inline-flex";
+        headerLoginBtn.setAttribute("href", LOGIN_URL);
+      }
+      if (authHeaderBox) authHeaderBox.classList.remove("active");
+      if (headerWalletText) headerWalletText.textContent = "0 RS";
+      if (bottomAccountBtn && bottomAccountLabel) {
+        bottomAccountLabel.textContent = "Account";
+        bottomAccountBtn.setAttribute("href", LOGIN_URL);
+      }
     }
   });
 
-  if (headerLogoutBtn) {
-    headerLogoutBtn.addEventListener("click", async () => {
+  if (drawerLogoutBtn) {
+    drawerLogoutBtn.addEventListener("click", async function () {
       try {
         await auth.signOut();
+        closeDrawer();
       } catch (err) {
         console.error(err);
       }
@@ -1803,7 +2317,14 @@ img {
   }
 
   document.querySelectorAll("img").forEach(img => {
-    if (img.id === "headerLogoPng" || img.id.startsWith("slideImg")) return;
+    if (
+      img.id === "headerLogoPng" ||
+      img.id.startsWith("slideImg") ||
+      img.id === "headerGoogleAvatar" ||
+      img.id === "drawerGoogleAvatar"
+    ) {
+      return;
+    }
     bindHideWhenMissing(img, null);
   });
 
