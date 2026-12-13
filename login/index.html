@@ -1155,7 +1155,6 @@
               supportPin: randomPin,
               role: 'user',
               wallet: 0,
-              balance: 0,
               createdAt: firebase.database.ServerValue.TIMESTAMP,
               lastLoginAt: firebase.database.ServerValue.TIMESTAMP
             });
@@ -1177,7 +1176,7 @@
               supportPin: userSupportPin,
               role: existing.role || 'user',
               wallet: existingWallet,
-              balance: existingWallet,
+              balance: null,
               createdAt: existing.createdAt || firebase.database.ServerValue.TIMESTAMP,
               lastLoginAt: firebase.database.ServerValue.TIMESTAMP
             });
