@@ -74,12 +74,18 @@
     }
 
     body {
-      padding-top: 65px;
-      padding-bottom: 64px;
+      padding-top: 66px;
+      padding-bottom: 68px;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-top: 78px;
+      }
     }
 
     .body-bg {
-      min-height: calc(100vh - 65px);
+      min-height: calc(100vh - 66px);
       width: 100%;
       background-image: var(--background-image);
       background-color: var(--background-color);
@@ -106,19 +112,13 @@
 
     .container {
       width: 100%;
-      max-width: 100%;
+      max-width: 1180px;
       margin: 0 auto;
-      padding-left: 8px;
-      padding-right: 8px;
-    }
-    @media (min-width: 768px) {
-      .container {
-        padding-left: 14px;
-        padding-right: 14px;
-      }
+      padding-left: 14px;
+      padding-right: 14px;
     }
 
-    /* FIXED HEADER & NON-SCROLLING LOGO (MATCHED TO ACCOUNT PAGE) */
+    /* FIXED HEADER & NON-SCROLLING LOGO (EXACT ACCOUNT PAGE SIZING) */
     .header {
       background: var(--navigation-background-color);
       color: var(--navigation-font-color);
@@ -217,7 +217,7 @@
       border-color: var(--theme-dark);
     }
 
-    /* LOGGED-IN HEADER WALLET & GOOGLE AVATAR (MATCHED TO ACCOUNT PAGE) */
+    /* LOGGED-IN HEADER WALLET & GOOGLE AVATAR (EXACT ACCOUNT PAGE SIZING) */
     .auth-header-box {
       display: none;
       align-items: center;
@@ -1460,15 +1460,13 @@
     <header class="header" id="stickyHeader">
       <div class="container">
         <nav class="nav-bar">
-          <div class="brand-logo-wrap" aria-label="Store Logo">
-            <a href="/">
-              <img id="headerLogoPng" src="https://npgamesbazar.github.io/gamingshop/image/npgamesbazar.png" alt="NP GAMES BAZAR" class="brand-logo-img" draggable="false">
-            </a>
-          </div>
+          <a href="/" class="brand-logo-wrap" id="brandLogoWrap" aria-label="NP GAMES BAZAR Home">
+            <img id="headerLogoPng" src="https://bikramthingtamang.com.np/image/npgamesbazar.png" alt="NP GAMES BAZAR" class="brand-logo-img" draggable="false">
+          </a>
 
           <div class="nav-right">
             <div class="nav-links">
-              <a href="https://alicstore.com/contact-us" class="nav-link">Contact Us</a>
+              <a href="https://alicstore.com/contact-us" class="nav-link" target="_blank" rel="noopener">Contact Us</a>
             </div>
             <a href="https://bikramthingtamang.com.np/login" class="btn-login" id="headerLoginBtn">Login</a>
 
@@ -1517,7 +1515,7 @@
       </div>
 
       <div class="drawer-menu-list">
-        <a href="/profile" class="drawer-menu-item">
+        <a href="/account" class="drawer-menu-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 10.5L12 3l9 7.5"/>
             <path d="M5 9.5V19a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1V9.5"/>
@@ -1549,7 +1547,7 @@
           <span>My Transactions</span>
         </a>
 
-        <a href="/add-fund" class="drawer-menu-item">
+        <a href="/balance" class="drawer-menu-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="5" width="18" height="14" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/>
             <line x1="9" y1="12" x2="15" y2="12"/>
@@ -2131,7 +2129,7 @@
         <span>My Orders</span>
       </a>
 
-      <a href="/add-fund" class="bottom-balance-item" id="bottomBalanceBtn">
+      <a href="/balance" class="bottom-balance-item" id="bottomBalanceBtn">
         <span class="bottom-balance-circle">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="12" y1="5" x2="12" y2="19"/>
@@ -2470,7 +2468,7 @@
         }
         if (headerWalletBtn) {
           headerWalletBtn.addEventListener("click", function () {
-            window.location.href = "/add-fund";
+            window.location.href = "/balance";
           });
         }
 
@@ -2531,7 +2529,7 @@
             const requiredCost = getRequiredCost();
             if (requiredCost > 0 && currentWalletBalance < requiredCost) {
               window.toastr.warning("Insufficient wallet balance. Please add fund first.");
-              window.location.href = "/add-fund";
+              window.location.href = "/balance";
             }
           });
         }
@@ -2576,7 +2574,7 @@
             if (currentWalletBalance < totalCost) {
               window.toastr.warning("Insufficient wallet balance. Redirecting to Add Fund...");
               setTimeout(function () {
-                window.location.href = "/add-fund";
+                window.location.href = "/balance";
               }, 700);
               return;
             }
@@ -2693,7 +2691,7 @@
 
             if (bottomAccountBtn && bottomAccountLabel) {
               bottomAccountLabel.textContent = "Account";
-              bottomAccountBtn.setAttribute("href", "/profile");
+              bottomAccountBtn.setAttribute("href", "/account");
             }
 
             setWalletDisplay(0);
