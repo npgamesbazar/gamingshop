@@ -173,7 +173,7 @@
     }
 
     .btn-login {
-      display: inline-flex;
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 6px 13px;
@@ -188,6 +188,10 @@
       flex-shrink: 0;
       cursor: pointer;
       transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-login.visible {
+      display: inline-flex;
     }
 
     .btn-login:hover {
@@ -1469,12 +1473,12 @@
                   <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
                   <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
                 </svg>
-                <span id="headerWalletText">0 RS</span>
+                <span id="headerWalletText">...</span>
               </button>
 
               <button type="button" class="user-avatar-trigger" id="headerAvatarBtn" aria-label="Open Account Menu" title="Account Menu">
                 <img id="headerGoogleAvatar" src="" alt="Google Profile" referrerpolicy="no-referrer" style="display:none;">
-                <span id="headerAvatarFallback" class="user-avatar-fallback">U</span>
+                <span id="headerAvatarFallback" class="user-avatar-fallback">...</span>
               </button>
             </div>
           </div>
@@ -1488,11 +1492,11 @@
       <div class="drawer-profile-header">
         <div class="drawer-avatar-ring" id="drawerAvatarBox">
           <img id="drawerAvatarImg" src="" alt="Profile Photo" referrerpolicy="no-referrer" style="display:none;">
-          <span id="drawerAvatarFallback">G</span>
+          <span id="drawerAvatarFallback">...</span>
         </div>
         <div class="drawer-user-meta">
-          <p class="drawer-greeting" id="drawerGreeting">Hi, GUEST USER</p>
-          <p class="drawer-email" id="drawerEmail">guest@bikramthingtamang.com.np</p>
+          <p class="drawer-greeting" id="drawerGreeting">Loading...</p>
+          <p class="drawer-email" id="drawerEmail">Checking session...</p>
         </div>
       </div>
 
@@ -1608,11 +1612,11 @@
         </div>
 
         <div class="profile-body">
-          <div class="avatar-square" id="profileAvatar">G</div>
+          <div class="avatar-square" id="profileAvatar">...</div>
 
           <div class="profile-name-row">
-            <h1 class="profile-name" id="profileName">GUEST USER</h1>
-            <span class="guest-tag" id="accountRoleBadge">Guest</span>
+            <h1 class="profile-name" id="profileName">LOADING...</h1>
+            <span class="guest-tag" id="accountRoleBadge">...</span>
             <svg class="verified-badge-svg" viewBox="0 0 24 24" aria-label="Verified">
               <defs>
                 <linearGradient id="profileVerifiedGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1633,15 +1637,15 @@
 
           <div class="stats-grid">
             <div class="stat-col">
-              <span class="stat-num" id="statBalance">0</span>
+              <span class="stat-num" id="statBalance">...</span>
               <span class="stat-title">BALANCE</span>
             </div>
             <div class="stat-col">
-              <span class="stat-num" id="statOrders">0</span>
+              <span class="stat-num" id="statOrders">...</span>
               <span class="stat-title">ORDERS</span>
             </div>
             <div class="stat-col">
-              <span class="stat-num" id="statSpent">0 RS</span>
+              <span class="stat-num" id="statSpent">...</span>
               <span class="stat-title">SPENT</span>
             </div>
           </div>
@@ -1667,7 +1671,7 @@
               </svg>
               <span>Email</span>
             </span>
-            <span class="detail-val" id="detailEmail">guest@bikramthingtamang.com.np</span>
+            <span class="detail-val" id="detailEmail">Loading...</span>
           </div>
 
           <div class="detail-box">
@@ -1677,7 +1681,7 @@
               </svg>
               <span>Phone</span>
             </span>
-            <span class="detail-val" id="detailPhone">Not Linked</span>
+            <span class="detail-val" id="detailPhone">Loading...</span>
           </div>
         </div>
       </section>
@@ -1694,15 +1698,15 @@
 
         <div class="assets-grid">
           <div class="asset-tile">
-            <span class="asset-num" id="availableCoins">0</span>
+            <span class="asset-num" id="availableCoins">...</span>
             <span class="asset-label">AVAILABLE COINS</span>
             <button type="button" class="btn-blue-action" id="exchangeCoinsBtn">EXCHANGE</button>
           </div>
 
           <div class="asset-tile">
-            <span class="asset-num" id="accountStatusText">Guest</span>
-            <span class="asset-label" id="accountVerifyLabel">GUEST SESSION</span>
-            <span class="btn-blue-action" id="accountStatusBadge" style="cursor: default;">GUEST</span>
+            <span class="asset-num" id="accountStatusText">Checking</span>
+            <span class="asset-label" id="accountVerifyLabel">VERIFYING SESSION</span>
+            <span class="btn-blue-action" id="accountStatusBadge" style="cursor: default;">WAIT</span>
           </div>
         </div>
       </section>
@@ -2120,6 +2124,8 @@
       let currentCoins = 0;
       let currentBalance = 0;
       let latestUserData = {};
+      let userDbRef = null;
+      let isAuthResolved = false;
 
       function resolveNumericBalance(data) {
         if (!data || typeof data !== "object") return 0;
@@ -2167,7 +2173,7 @@
               imgEl.style.display = 'none';
               if (fallbackEl) fallbackEl.style.display = 'flex';
             };
-            imgEl.src = photoURL;
+            if (imgEl.src !== photoURL) imgEl.src = photoURL;
           }
           if (drawerImg) {
             drawerImg.onload = function() {
@@ -2178,7 +2184,7 @@
               drawerImg.style.display = 'none';
               if (drawerFallback) drawerFallback.style.display = 'flex';
             };
-            drawerImg.src = photoURL;
+            if (drawerImg.src !== photoURL) drawerImg.src = photoURL;
           }
         } else {
           if (imgEl) {
@@ -2194,8 +2200,30 @@
         }
       }
 
+      function renderLoadingState() {
+        document.getElementById('profileAvatar').textContent = '...';
+        document.getElementById('profileName').textContent = 'LOADING...';
+        document.getElementById('accountRoleBadge').textContent = '...';
+        document.getElementById('profilePinValue').textContent = '------';
+        document.getElementById('statBalance').textContent = '...';
+        document.getElementById('statOrders').textContent = '...';
+        document.getElementById('statSpent').textContent = '...';
+        document.getElementById('detailEmail').textContent = 'Loading...';
+        document.getElementById('detailPhone').textContent = 'Loading...';
+        document.getElementById('availableCoins').textContent = '...';
+        document.getElementById('accountStatusText').textContent = 'Checking';
+        document.getElementById('accountVerifyLabel').textContent = 'VERIFYING SESSION';
+        document.getElementById('accountStatusBadge').textContent = 'WAIT';
+      }
+
       function renderAccountData(userData, authUser) {
         const isSignedIn = Boolean(authUser && authUser.uid);
+
+        if (!isSignedIn && !isAuthResolved) {
+          renderLoadingState();
+          return;
+        }
+
         const displayName = isSignedIn
           ? ((userData && (userData.name || userData.displayName))
             || (authUser.displayName || (authUser.email ? authUser.email.split('@')[0] : 'User')))
@@ -2232,7 +2260,10 @@
 
         const avatarEl = document.getElementById('profileAvatar');
         if (photoURL) {
-          avatarEl.innerHTML = '<img src="' + photoURL + '" alt="' + displayName + '" referrerpolicy="no-referrer">';
+          const existingImg = avatarEl.querySelector('img');
+          if (!existingImg || existingImg.getAttribute('src') !== photoURL) {
+            avatarEl.innerHTML = '<img src="' + photoURL + '" alt="' + displayName + '" referrerpolicy="no-referrer">';
+          }
         } else {
           avatarEl.textContent = initial;
         }
@@ -2362,22 +2393,36 @@
 
         if (logoWrap) logoWrap.style.display = 'inline-flex';
 
+        if (!isAuthResolved) {
+          if (loginBtn) loginBtn.classList.remove('visible');
+          if (authBox) authBox.classList.remove('active');
+          return;
+        }
+
         if (isLoggedIn) {
-          if (loginBtn) loginBtn.style.display = 'none';
+          if (loginBtn) loginBtn.classList.remove('visible');
           if (authBox) authBox.classList.add('active');
         } else {
           if (loginBtn) {
-            loginBtn.style.display = 'inline-flex';
+            loginBtn.classList.add('visible');
             loginBtn.setAttribute('href', LOGIN_URL);
           }
           if (authBox) authBox.classList.remove('active');
         }
       }
 
+      // Initial state before Firebase confirms auth
       setHeaderAuthState(false);
       renderAccountData({}, null);
 
       auth.onAuthStateChanged(function(user) {
+        isAuthResolved = true;
+
+        if (userDbRef) {
+          userDbRef.off();
+          userDbRef = null;
+        }
+
         if (!user) {
           currentUser = null;
           latestUserData = {};
@@ -2385,14 +2430,21 @@
           renderAccountData({}, null);
           return;
         }
+
         currentUser = user;
         setHeaderAuthState(true);
+        renderAccountData({}, user);
         saveUserLoginRecord(user).catch(function() {});
         loadOrderStats(user.uid);
 
-        db.ref('users/' + user.uid).on('value', function(snap) {
-          latestUserData = snap.val() || {};
-          renderAccountData(latestUserData, user);
+        userDbRef = db.ref('users/' + user.uid);
+        userDbRef.on('value', function(snap) {
+          if (!currentUser || currentUser.uid !== user.uid) return;
+          const dbData = snap.val();
+          if (dbData && typeof dbData === 'object') {
+            latestUserData = dbData;
+            renderAccountData(latestUserData, user);
+          }
         });
       });
     </script>
