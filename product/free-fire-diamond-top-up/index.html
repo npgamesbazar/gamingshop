@@ -118,7 +118,7 @@
       }
     }
 
-    /* FIXED HEADER & NON-SCROLLING LOGO */
+    /* FIXED HEADER & NON-SCROLLING LOGO (MATCHED TO ACCOUNT PAGE) */
     .header {
       background: var(--navigation-background-color);
       color: var(--navigation-font-color);
@@ -142,17 +142,16 @@
       display: inline-flex;
       align-items: center;
       min-width: 0;
-      flex-shrink: 0;
-      position: static;
-      transform: none;
+      flex-shrink: 1;
+      cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
     }
     .brand-logo-img {
-      height: 50px;
+      height: 46px;
       width: auto;
-      max-width: 300px;
+      max-width: 240px;
       object-fit: contain;
       pointer-events: none;
       user-select: none;
@@ -162,7 +161,7 @@
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       margin-left: auto;
       flex-shrink: 0;
     }
@@ -200,7 +199,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 5px 12px;
+      padding: 6px 13px;
       border-radius: 7px;
       background-color: var(--theme-color);
       border: 1.5px solid var(--theme-color);
@@ -218,7 +217,7 @@
       border-color: var(--theme-dark);
     }
 
-    /* LOGGED-IN HEADER WALLET & GOOGLE AVATAR */
+    /* LOGGED-IN HEADER WALLET & GOOGLE AVATAR (MATCHED TO ACCOUNT PAGE) */
     .auth-header-box {
       display: none;
       align-items: center;
@@ -243,6 +242,11 @@
       box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
       transition: background-color 0.18s ease, transform 0.15s ease;
       white-space: nowrap;
+    }
+    .wallet-pill-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
     }
     .wallet-pill-btn:hover {
       background: var(--theme-dark);
@@ -1626,7 +1630,7 @@
             <input type="hidden" name="package_price" id="package_price" value="">
             <input type="hidden" name="payment_method" id="payment_method" value="wallet">
 
-            <!-- STEP 1: Select Recharge (Package IDs removed) -->
+            <!-- STEP 1: Select Recharge -->
             <section class="col-left">
               <div class="card-box">
                 <div class="step-header">
