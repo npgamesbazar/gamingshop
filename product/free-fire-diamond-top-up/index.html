@@ -1628,6 +1628,7 @@
             <input type="hidden" name="package_variation_id" id="package_variation_id" value="">
             <input type="hidden" name="package_name" id="package_name" value="">
             <input type="hidden" name="package_price" id="package_price" value="">
+            <input type="hidden" name="player_nickname" id="player_nickname" value="">
             <input type="hidden" name="payment_method" id="payment_method" value="wallet">
 
             <!-- STEP 1: Select Recharge -->
@@ -2351,6 +2352,7 @@
       (function () {
         const LOGIN_URL = "https://bikramthingtamang.com.np/login";
         const VERTEX_BACKEND_URL = "https://gamingshop-d9x6.onrender.com";
+        const VERTEX_ORDER_ENDPOINT = VERTEX_BACKEND_URL + "/api/vertex/order";
 
         const firebaseConfig = {
           apiKey: "AIzaSyCW1AClfxeCcJApDqyEPu8XGrePuugbCJg",
@@ -2439,7 +2441,7 @@
             checkoutActionBtn.classList.add("add-fund-mode");
             checkoutActionBtn.disabled = false;
           } else {
-            checkoutActionBtn.textContent = "BUY NOW";
+            checkoutActionBtn.textContent = isSubmittingOrder ? "PROCESSING..." : "BUY NOW";
             checkoutActionBtn.setAttribute("type", "submit");
             checkoutActionBtn.classList.remove("add-fund-mode");
             checkoutActionBtn.disabled = isSubmittingOrder;
@@ -2549,6 +2551,26 @@
           return result.snapshot.val();
         }
 
+        async function refundWalletAmount(uid, refundAmount) {
+          const userRef = db.ref("users/" + uid);
+          let finalBal = currentWalletBalance;
+          await userRef.transaction(function (userData) {
+            const data = userData && typeof userData === "object" ? userData : {};
+            const hasWalletField = Object.prototype.hasOwnProperty.call(data, "wallet");
+            const currentBal = Number(hasWalletField ? data.wallet : (data.balance || 0)) || 0;
+            const restored = currentBal + refundAmount;
+            finalBal = restored;
+            if (hasWalletField || !Object.prototype.hasOwnProperty.call(data, "balance")) {
+              data.wallet = restored;
+            } else {
+              data.balance = restored;
+            }
+            return data;
+          });
+          setWalletDisplay(finalBal);
+          return finalBal;
+        }
+
         if (checkoutForm) {
           checkoutForm.addEventListener("submit", async function (e) {
             e.preventDefault();
@@ -2560,15 +2582,16 @@
             }
 
             const packageName = (document.getElementById("package_name")?.value || "").trim();
-            const variationId = Number(document.getElementById("package_variation_id")?.value || "0") || null;
+            const variationId = Number(document.getElementById("package_variation_id")?.value || "0");
             const vertexProductId = Number(document.getElementById("vertex_product_id")?.value || "120") || 120;
             const playerId = (document.getElementById("player_id")?.value || "").trim();
+            const playerNickname = (document.getElementById("player_nickname")?.value || "").trim();
             const quantity = parseInt(document.getElementById("quantity")?.value || "1", 10) || 1;
             const unitPrice = parseFloat(document.getElementById("package_price")?.value || "0");
             const totalCost = unitPrice * quantity;
 
-            if (!packageName || isNaN(unitPrice) || unitPrice <= 0) {
-              window.toastr.error("Please select a recharge package first.");
+            if (!packageName || isNaN(unitPrice) || unitPrice <= 0 || !variationId) {
+              window.toastr.error("Please select a valid recharge package first.");
               return;
             }
             if (!playerId) {
@@ -2586,14 +2609,14 @@
 
             isSubmittingOrder = true;
             syncCheckoutButtonState();
-            const prevBtnText = checkoutActionBtn.textContent;
-            checkoutActionBtn.textContent = "PROCESSING...";
+
+            let deducted = false;
+            let beforeBalance = 0;
+            let afterBalance = 0;
+            let orderKey = "";
 
             try {
               const userRef = db.ref("users/" + currentUser.uid);
-              let deducted = false;
-              let beforeBalance = 0;
-              let afterBalance = 0;
 
               await userRef.transaction(function (userData) {
                 const data = userData && typeof userData === "object" ? userData : {};
@@ -2618,15 +2641,17 @@
               if (!deducted) {
                 window.toastr.error("Insufficient wallet balance.");
                 isSubmittingOrder = false;
-                checkoutActionBtn.textContent = prevBtnText;
                 syncCheckoutButtonState();
                 return;
               }
 
+              setWalletDisplay(afterBalance);
+
               const serialNumber = await reserveNextOrderSerial();
-              const orderKey = String(serialNumber);
+              orderKey = String(serialNumber);
               const clientOrderId = "FFBD-" + serialNumber + "-" + Date.now();
               const now = new Date();
+
               const orderPayload = {
                 serialNumber: serialNumber,
                 orderId: orderKey,
@@ -2637,6 +2662,7 @@
                 userId: currentUser.uid,
                 email: currentUser.email || "",
                 playerId: playerId,
+                playerNickname: playerNickname,
                 product: "FREEFIRE TOPUP",
                 packageName: packageName,
                 reason: "Free Fire Top Up (" + playerId + ") - " + packageName,
@@ -2647,7 +2673,7 @@
                 afterBalance: afterBalance,
                 type: "debit",
                 paymentMethod: document.getElementById("payment_method")?.value || "wallet",
-                status: "Pending",
+                status: "Processing",
                 date: formatDateNepal(now),
                 time: formatTimeNepal(now),
                 timestamp: Date.now()
@@ -2655,15 +2681,98 @@
 
               await db.ref("orders/" + orderKey).set(orderPayload);
 
-              setWalletDisplay(afterBalance);
-              window.toastr.success("Order #" + serialNumber + " placed! " + totalCost + " RS deducted.");
+              const idToken = await currentUser.getIdToken();
+              const apiResponse = await fetch(VERTEX_ORDER_ENDPOINT, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Accept": "application/json",
+                  "Authorization": "Bearer " + idToken
+                },
+                body: JSON.stringify({
+                  product_id: vertexProductId,
+                  variation_id: variationId,
+                  quantity: quantity,
+                  client_ref: clientOrderId,
+                  fields: {
+                    uid: playerId
+                  },
+                  meta: {
+                    firebase_order_key: orderKey,
+                    firebase_uid: currentUser.uid,
+                    player_nickname: playerNickname,
+                    amount_rs: totalCost
+                  }
+                })
+              });
+
+              const apiResult = await apiResponse.json().catch(function () {
+                return { ok: false, message: "Invalid response from order server." };
+              });
+
+              const upstreamOrder = apiResult?.data?.order || apiResult?.order || apiResult?.data || apiResult || {};
+              const isOrderAccepted = apiResponse.ok && apiResult?.ok !== false && !apiResult?.error;
+
+              if (!isOrderAccepted) {
+                const errMsg =
+                  apiResult?.error?.message ||
+                  apiResult?.message ||
+                  upstreamOrder?.message ||
+                  "Order failed at supplier.";
+
+                const refundedBalance = await refundWalletAmount(currentUser.uid, totalCost);
+                await db.ref("orders/" + orderKey).update({
+                  status: "Failed",
+                  errorMessage: errMsg,
+                  refundedAmount: totalCost,
+                  afterBalance: refundedBalance,
+                  updatedAt: Date.now()
+                });
+
+                window.toastr.error(errMsg + " (" + totalCost + " RS refunded to wallet)");
+                isSubmittingOrder = false;
+                syncCheckoutButtonState();
+                return;
+              }
+
+              const remoteStatus = upstreamOrder.status || "processing";
+              const remoteOrderId = upstreamOrder.id || upstreamOrder.order_id || upstreamOrder.code || "";
+
+              await db.ref("orders/" + orderKey).update({
+                status: remoteStatus,
+                upstreamOrderId: remoteOrderId,
+                upstreamResponse: upstreamOrder,
+                updatedAt: Date.now()
+              });
+
+              window.toastr.success("Order #" + serialNumber + " submitted (" + remoteStatus + ")!");
               isSubmittingOrder = false;
               syncCheckoutButtonState();
             } catch (err) {
-              console.error(err);
-              window.toastr.error("Failed to process order. Please try again.");
+              console.error("Order processing error:", err);
+
+              try {
+                if (deducted && currentUser) {
+                  const refundedBalance = await refundWalletAmount(currentUser.uid, totalCost);
+                  if (orderKey) {
+                    await db.ref("orders/" + orderKey).update({
+                      status: "Failed",
+                      errorMessage: err.message || "Network/server error",
+                      refundedAmount: totalCost,
+                      afterBalance: refundedBalance,
+                      updatedAt: Date.now()
+                    });
+                  }
+                  window.toastr.error("Order failed. " + totalCost + " RS refunded to wallet.");
+                } else {
+                  window.toastr.error("Failed to process order. Please try again.");
+                }
+              } catch (refundErr) {
+                console.error("Refund error:", refundErr);
+                window.toastr.error("Order failed. Please contact support for balance check.");
+              }
+
               isSubmittingOrder = false;
-              checkoutActionBtn.textContent = prevBtnText;
               syncCheckoutButtonState();
             }
           });
@@ -2762,6 +2871,7 @@
         const VERTEX_FF_BD_PRODUCT_ID = 120;
 
         const $playerId = $('#player_id');
+        const $playerNickname = $('#player_nickname');
         const $playerIdError = $("#player_id_error");
         const $gameAccount = $('#game_account');
         const $gameAccountError = $("#game_account_error");
@@ -2773,7 +2883,6 @@
         const $packagePrice = $('#package_price');
         const $packageVariationId = $('#package_variation_id');
         const $totalCost = $('#total_cost');
-        const $paymentMethod = $('#payment_method');
 
         function showError($element, message) {
           if ($element.length) {
@@ -2800,6 +2909,10 @@
         handleInputError($playerId, $playerIdError, "Player id required");
         handleInputError($gameAccount, $gameAccountError, "Gmail/number required");
         handleInputError($gamePassword, $gamePasswordError, "Password required");
+
+        $playerId.on('input', function() {
+          $playerNickname.val('');
+        });
 
         $('#payment_gateway').on('click', function(e) {
           e.preventDefault();
@@ -2901,6 +3014,7 @@
           }
 
           isCheckingUid = true;
+          $playerNickname.val('');
           $btnText.html('<div class="loading-spinner"></div><span style="margin-left:6px;">Checking...</span>');
 
           try {
@@ -2923,6 +3037,7 @@
 
             if (isValid && nickname) {
               $btnText.text(nickname);
+              $playerNickname.val(nickname);
             } else {
               $btnText.text(payload.message || result?.error?.message || 'Not found');
             }
