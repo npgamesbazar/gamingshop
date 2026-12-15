@@ -914,6 +914,10 @@ img {
   100% { box-shadow: 0 0 0 7px rgba(0, 179, 65, 0); }
 }
 
+@keyframes ro-spin {
+  to { transform: rotate(360deg); }
+}
+
 .ro-list {
   display: flex;
   flex-direction: column;
@@ -947,6 +951,13 @@ img {
   border-radius: 50%;
   overflow: hidden;
   border: 1.5px solid #e2e8f0;
+  background: #2563EB;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .ro-avatar {
@@ -1001,6 +1012,43 @@ img {
   border: 1px solid #bbf7d0;
 }
 
+.ro-status.pending {
+  background: #fef9c3;
+  color: #a16207;
+  border: 1px solid #fde047;
+}
+
+.ro-status.processing {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border: 1px solid #93c5fd;
+}
+
+.ro-status.failed {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.ro-spinner {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(29, 78, 216, 0.25);
+  border-top-color: #1d4ed8;
+  animation: ro-spin 0.8s linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.ro-empty-state {
+  padding: 20px 24px;
+  text-align: center;
+  font-size: 13.5px;
+  color: #64748b;
+  font-weight: 600;
+}
+
 .ro-tick-svg {
   width: 15px;
   height: 15px;
@@ -1017,6 +1065,7 @@ img {
   .ro-details { font-size: 11.5px; }
   .ro-status { font-size: 11px; padding: 4px 8px; gap: 4px; }
   .ro-tick-svg { width: 14px; height: 14px; }
+  .ro-spinner { width: 12px; height: 12px; }
 }
 
 /* Follow Us */
@@ -1410,7 +1459,7 @@ img {
           <!-- Logged-out Login Button -->
           <a href="https://bikramthingtamang.com.np/login" class="btn-login" id="headerLoginBtn">Login</a>
 
-          <!-- Logged-in Wallet + Google Photo -->
+          <!-- Logged-in Wallet + Google Avatar -->
           <div class="auth-header-box" id="authHeaderBox">
             <button type="button" class="wallet-pill-btn" id="headerWalletBtn" title="Wallet Balance">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1622,7 +1671,7 @@ img {
         <div class="mobile-heading-line"></div>
       </div>
       <div class="product-grid">
-        <a href="https://https://bikramthingtamang.com.np/product/unipin-vouchers" class="product-card">
+        <a href="https://bikramthingtamang.com.np/product/unipin-vouchers" class="product-card">
           <span class="product-badge">Auto Delivery</span>
           <div class="product-img"><img src="https://bikramthingtamang.com.np/image/unipin.png" alt="UniPin Vouchers"></div>
           <div class="product-info"><h4>UNIPIN VOUCHERS</h4></div>
@@ -1790,92 +1839,7 @@ img {
           </div>
         </div>
 
-        <div class="ro-list">
-          <div class="ro-item">
-            <div class="ro-item-left">
-              <div class="ro-avatar-wrap"><img src="https://lh3.googleusercontent.com/a/ACg8ocL7D47qDv2WxamXMEjUIOaFyUkjg6HoyQ4gbwN4N4YVuPauDg=s96-c" class="ro-avatar" alt="Sandesh"></div>
-              <div class="ro-user-info">
-                <div class="ro-name">Sandesh</div>
-                <div class="ro-details"><span>MONTHLY MEMBERSHIP</span><span>&ndash;</span><span>940 RS</span></div>
-              </div>
-            </div>
-            <div class="ro-status done">
-              <svg class="ro-tick-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" fill="#16a34a"/>
-                <path d="M7.5 12.3l3 3 6-6.2" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span>Done</span>
-            </div>
-          </div>
-
-          <div class="ro-item">
-            <div class="ro-item-left">
-              <div class="ro-avatar-wrap"><img src="https://lh3.googleusercontent.com/a/ACg8ocKyMfZ03DlEQL7FUyjLtwotxCPq-dPDedDkx9gQBgPNUT8w2g=s96-c" class="ro-avatar" alt="Reseller"></div>
-              <div class="ro-user-info">
-                <div class="ro-name">Reseller</div>
-                <div class="ro-details"><span>FULL LEVEL PASS [6-30]</span><span>&ndash;</span><span>470 RS</span></div>
-              </div>
-            </div>
-            <div class="ro-status done">
-              <svg class="ro-tick-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" fill="#16a34a"/>
-                <path d="M7.5 12.3l3 3 6-6.2" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span>Done</span>
-            </div>
-          </div>
-
-          <div class="ro-item">
-            <div class="ro-item-left">
-              <div class="ro-avatar-wrap"><img src="https://lh3.googleusercontent.com/a/ACg8ocJEynp5suQsWCwnL5UNcVduJq9ZCggtIe6-7BTnwjv-p5dCU4k=s96-c" class="ro-avatar" alt="Aura Here"></div>
-              <div class="ro-user-info">
-                <div class="ro-name">Aura Here</div>
-                <div class="ro-details"><span>1240 DIAMONDS</span><span>&ndash;</span><span>945 RS</span></div>
-              </div>
-            </div>
-            <div class="ro-status done">
-              <svg class="ro-tick-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" fill="#16a34a"/>
-                <path d="M7.5 12.3l3 3 6-6.2" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span>Done</span>
-            </div>
-          </div>
-
-          <div class="ro-item">
-            <div class="ro-item-left">
-              <div class="ro-avatar-wrap"><img src="https://lh3.googleusercontent.com/a/ACg8ocL7D47qDv2WxamXMEjUIOaFyUkjg6HoyQ4gbwN4N4YVuPauDg=s96-c" class="ro-avatar" alt="Sandesh"></div>
-              <div class="ro-user-info">
-                <div class="ro-name">Sandesh</div>
-                <div class="ro-details"><span>50 DIAMONDS 4x</span><span>&ndash;</span><span>180 RS</span></div>
-              </div>
-            </div>
-            <div class="ro-status done">
-              <svg class="ro-tick-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" fill="#16a34a"/>
-                <path d="M7.5 12.3l3 3 6-6.2" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span>Done</span>
-            </div>
-          </div>
-
-          <div class="ro-item">
-            <div class="ro-item-left">
-              <div class="ro-avatar-wrap"><img src="https://lh3.googleusercontent.com/a/ACg8ocI6nZN0otNOpuhSRDYWrWXy32OZibgyQABSLji6Zv0ZGLMKVA=s96-c" class="ro-avatar" alt="Saipagal Magar"></div>
-              <div class="ro-user-info">
-                <div class="ro-name">Saipagal Magar</div>
-                <div class="ro-details"><span>10 ROBUX</span><span>&ndash;</span><span>20 RS</span></div>
-              </div>
-            </div>
-            <div class="ro-status done">
-              <svg class="ro-tick-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" fill="#16a34a"/>
-                <path d="M7.5 12.3l3 3 6-6.2" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span>Done</span>
-            </div>
-          </div>
-        </div>
+        <div class="ro-list" id="recentOrdersList"></div>
       </div>
     </section>
 
@@ -1893,7 +1857,7 @@ img {
             <div class="text-content">Click here to message our WhatsApp HelpLine for any issues.</div>
           </a>
 
-          <a href="https://@rg_digital_store" class="follow-item" target="_blank" rel="noopener">
+          <a href="https://t.me/rg_digital_store" class="follow-item" target="_blank" rel="noopener">
             <div class="icon-container">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="#0088cc">
                 <path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.56 8.16l-1.9 8.94c-.14.64-.52.8-1.05.5l-2.89-2.13-1.4 1.34c-.15.15-.28.28-.58.28l.21-2.94 5.35-4.83c.23-.21-.05-.32-.36-.12l-6.61 4.16-2.85-.89c-.62-.19-.63-.62.13-.92l11.13-4.29c.52-.19.97.12.8.89z"/>
@@ -1902,7 +1866,7 @@ img {
             <div class="text-content">Click here to join our channel for giveaway and offer updates.</div>
           </a>
 
-          <a href="https://youtube.com" class="follow-item" target="_blank" rel="noopener">
+          <a href="https://youtube.com/@anp_games_bazar" class="follow-item" target="_blank" rel="noopener">
             <div class="icon-container">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="#ff0000">
                 <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.51 3.55 12 3.55 12 3.55s-7.51 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.87.5 9.38.5 9.38.5s7.51 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/>
@@ -2182,6 +2146,8 @@ img {
   const bottomAccountBtn = document.getElementById("bottomAccountBtn");
   const bottomAccountLabel = document.getElementById("bottomAccountLabel");
 
+  const recentOrdersList = document.getElementById("recentOrdersList");
+
   let walletListenerRef = null;
 
   function openDrawer() {
@@ -2297,6 +2263,246 @@ img {
       }
     });
   }
+
+  /* Live Recent Orders from Firebase RTDB */
+  function createEl(tag, className, textContent) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (textContent !== undefined && textContent !== null) el.textContent = textContent;
+    return el;
+  }
+
+  function normalizeOrderStatus(rawStatus) {
+    const trimmed = String(rawStatus || "complete").trim();
+    const s = trimmed.toLowerCase();
+
+    if (s === "complete" || s === "completed" || s === "done" || s === "success" || s === "delivered") {
+      return { kind: "done", label: "Done" };
+    }
+    if (s === "processing" || s === "in progress" || s === "in_progress") {
+      return { kind: "processing", label: "Processing" };
+    }
+    if (s === "pending" || s === "waiting" || s === "queued") {
+      return { kind: "pending", label: "Pending" };
+    }
+    if (s === "rejected" || s === "reject" || s === "cancelled" || s === "canceled" || s === "cancel" || s === "failed" || s === "fail") {
+      return { kind: "failed", label: trimmed || "Cancelled" };
+    }
+    return { kind: "pending", label: trimmed || "Pending" };
+  }
+
+  function buildStatusBadge(rawStatus) {
+    const st = normalizeOrderStatus(rawStatus);
+    const badge = createEl("div", "ro-status " + st.kind);
+
+    if (st.kind === "done") {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("class", "ro-tick-svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("aria-hidden", "true");
+
+      const circle = document.createElementNS(svgNS, "circle");
+      circle.setAttribute("cx", "12");
+      circle.setAttribute("cy", "12");
+      circle.setAttribute("r", "10");
+      circle.setAttribute("fill", "#16a34a");
+
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", "M7.5 12.3l3 3 6-6.2");
+      path.setAttribute("stroke", "#ffffff");
+      path.setAttribute("stroke-width", "2.4");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+
+      svg.appendChild(circle);
+      svg.appendChild(path);
+      badge.appendChild(svg);
+    } else if (st.kind === "processing") {
+      const spinner = createEl("span", "ro-spinner");
+      spinner.setAttribute("aria-hidden", "true");
+      badge.appendChild(spinner);
+    }
+
+    const labelSpan = createEl("span", null, st.label);
+    badge.appendChild(labelSpan);
+    return badge;
+  }
+
+  function extractOrderSortKey(order, key) {
+    if (typeof order.timestamp === "number") return order.timestamp;
+    if (typeof order.createdAt === "number") return order.createdAt;
+    if (typeof order.serialNumber === "number") return order.serialNumber;
+    const parsedTime = Date.parse(order.timestamp || order.createdAt || "");
+    if (!Number.isNaN(parsedTime)) return parsedTime;
+    return String(key || "");
+  }
+
+  function formatPriceText(order) {
+    const rawAmount =
+      order.price !== undefined ? order.price :
+      order.amount !== undefined ? order.amount :
+      order.total !== undefined ? order.total :
+      order.rs !== undefined ? order.rs : "";
+
+    if (rawAmount === "" || rawAmount === null || rawAmount === undefined) {
+      return "";
+    }
+    const str = String(rawAmount).trim();
+    if (/rs|npr|₹|\$/i.test(str)) return str;
+    return str + " RS";
+  }
+
+  function extractItemName(order) {
+    return (
+      order.packageName ||
+      order.variationName ||
+      order.itemName ||
+      order.productName ||
+      order.gameName ||
+      order.title ||
+      order.item ||
+      "ORDER"
+    );
+  }
+
+  function extractBuyerInfo(order, usersMap) {
+    const uid = order.userId || order.uid || "";
+    const u = (uid && usersMap[uid]) ? usersMap[uid] : {};
+
+    const name =
+      order.userName ||
+      order.customerName ||
+      order.name ||
+      u.displayName ||
+      u.name ||
+      (u.email ? String(u.email).split("@")[0] : "") ||
+      (order.email ? String(order.email).split("@")[0] : "") ||
+      "Customer";
+
+    const avatar =
+      order.userPhoto ||
+      order.photoURL ||
+      order.avatar ||
+      u.photoURL ||
+      u.avatar ||
+      u.photo ||
+      "";
+
+    return { name: String(name), avatar: String(avatar) };
+  }
+
+  function renderRecentOrders(ordersArray, usersMap) {
+    if (!recentOrdersList) return;
+
+    recentOrdersList.innerHTML = "";
+
+    if (!ordersArray || ordersArray.length === 0) {
+      const empty = createEl("div", "ro-empty-state", "No recent orders found.");
+      recentOrdersList.appendChild(empty);
+      return;
+    }
+
+    ordersArray.forEach((order) => {
+      const buyer = extractBuyerInfo(order, usersMap);
+      const itemText = String(extractItemName(order));
+      const priceText = formatPriceText(order);
+
+      const itemRow = createEl("div", "ro-item");
+      const left = createEl("div", "ro-item-left");
+
+      const avatarWrap = createEl("div", "ro-avatar-wrap");
+      const initial = (buyer.name.trim().charAt(0) || "U").toUpperCase();
+
+      if (buyer.avatar) {
+        const img = document.createElement("img");
+        img.src = buyer.avatar;
+        img.alt = buyer.name;
+        img.className = "ro-avatar";
+        img.referrerPolicy = "no-referrer";
+        img.onerror = function () {
+          img.remove();
+          avatarWrap.textContent = initial;
+        };
+        avatarWrap.appendChild(img);
+      } else {
+        avatarWrap.textContent = initial;
+      }
+
+      const userInfo = createEl("div", "ro-user-info");
+      const nameEl = createEl("div", "ro-name", buyer.name);
+      const detailsEl = createEl("div", "ro-details");
+
+      detailsEl.appendChild(createEl("span", null, itemText));
+      if (priceText) {
+        const dash = document.createElement("span");
+        dash.innerHTML = "&ndash;";
+        detailsEl.appendChild(dash);
+        detailsEl.appendChild(createEl("span", null, priceText));
+      }
+
+      userInfo.appendChild(nameEl);
+      userInfo.appendChild(detailsEl);
+
+      left.appendChild(avatarWrap);
+      left.appendChild(userInfo);
+
+      const statusBadge = buildStatusBadge(order.status || order.orderStatus || "complete");
+
+      itemRow.appendChild(left);
+      itemRow.appendChild(statusBadge);
+      recentOrdersList.appendChild(itemRow);
+    });
+  }
+
+  function initLiveRecentOrders() {
+    if (!recentOrdersList) return;
+
+    let latestUsersMap = {};
+    let latestRawOrdersSnapVal = null;
+
+    function recomputeAndRender() {
+      if (!latestRawOrdersSnapVal) return;
+
+      const entries = Object.keys(latestRawOrdersSnapVal).map((key) => {
+        const val = latestRawOrdersSnapVal[key] || {};
+        return { key, val, sortKey: extractOrderSortKey(val, key) };
+      });
+
+      entries.sort((a, b) => {
+        if (typeof a.sortKey === "number" && typeof b.sortKey === "number") {
+          return b.sortKey - a.sortKey;
+        }
+        return String(b.sortKey).localeCompare(String(a.sortKey));
+      });
+
+      const topTen = entries.slice(0, 10).map((e) => e.val);
+      renderRecentOrders(topTen, latestUsersMap);
+    }
+
+    db.ref("users").on("value", function (snap) {
+      latestUsersMap = snap.val() || {};
+      recomputeAndRender();
+    }, function (err) {
+      console.warn("Users read warning:", err);
+    });
+
+    db.ref("orders").limitToLast(25).on("value", function (snap) {
+      const val = snap.val();
+      if (!val) {
+        latestRawOrdersSnapVal = null;
+        renderRecentOrders([], latestUsersMap);
+        return;
+      }
+      latestRawOrdersSnapVal = val;
+      recomputeAndRender();
+    }, function (err) {
+      console.error("Failed to load orders:", err);
+    });
+  }
+
+  initLiveRecentOrders();
 
   const sliderSection = document.getElementById("heroSliderSection");
   const track = document.getElementById("sliderTrack");
