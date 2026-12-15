@@ -2325,9 +2325,28 @@
             container.id = 'toast-container';
             document.body.appendChild(container);
           }
+
+          var allowedTypes = ['success', 'error', 'warning', 'info'];
+          var safeType = allowedTypes.indexOf(type) !== -1 ? type : 'info';
+
           var toast = document.createElement('div');
-          toast.className = 'toast toast-' + type;
-          toast.innerHTML = '<span>' + message + '</span><button type="button" class="toast-close-button" aria-label="Close">&times;</button><div class="toast-freeze-progress"></div>';
+          toast.className = 'toast toast-' + safeType;
+
+          var msgSpan = document.createElement('span');
+          msgSpan.textContent = message == null ? '' : String(message);
+
+          var closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.className = 'toast-close-button';
+          closeBtn.setAttribute('aria-label', 'Close');
+          closeBtn.innerHTML = '&times;';
+
+          var progress = document.createElement('div');
+          progress.className = 'toast-freeze-progress';
+
+          toast.appendChild(msgSpan);
+          toast.appendChild(closeBtn);
+          toast.appendChild(progress);
           container.appendChild(toast);
 
           function removeToast() {
@@ -2338,8 +2357,8 @@
             }, 250);
           }
 
-          toast.querySelector('.toast-close-button').addEventListener('click', removeToast);
-          toast.querySelector('.toast-freeze-progress').addEventListener('animationend', removeToast);
+          closeBtn.addEventListener('click', removeToast);
+          progress.addEventListener('animationend', removeToast);
         },
         success: function(msg) { this.show('success', msg); },
         error: function(msg) { this.show('error', msg); },
@@ -2762,7 +2781,9 @@
                 window.toastr.error(errMsg + " (" + totalCost + " RS refunded to wallet)");
                 isSubmittingOrder = false;
                 syncCheckoutButtonState();
-                window.location.href = ORDERS_REDIRECT_URL;
+                setTimeout(function () {
+                  window.location.href = ORDERS_REDIRECT_URL;
+                }, 1100);
                 return;
               }
 
@@ -2776,7 +2797,10 @@
                 updatedAt: Date.now()
               });
 
-              window.location.href = ORDERS_REDIRECT_URL;
+              window.toastr.success("Order submitted successfully!");
+              setTimeout(function () {
+                window.location.href = ORDERS_REDIRECT_URL;
+              }, 1000);
             } catch (err) {
               console.error("Order processing error:", err);
 
