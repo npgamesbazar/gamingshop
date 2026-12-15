@@ -2399,9 +2399,26 @@
         const checkoutForm = document.getElementById("topupCheckoutForm");
 
         let currentUser = null;
+        let currentProfileData = null;
         let currentWalletBalance = 0;
         let walletListenerRef = null;
         let isSubmittingOrder = false;
+
+        function resolveCustomerName(user, profileData) {
+          if (user && user.displayName && String(user.displayName).trim()) {
+            return String(user.displayName).trim();
+          }
+          if (profileData && (profileData.name || profileData.displayName || profileData.fullName)) {
+            return String(profileData.name || profileData.displayName || profileData.fullName).trim();
+          }
+          if (user && user.email) {
+            return String(user.email).split("@")[0];
+          }
+          if (profileData && profileData.email) {
+            return String(profileData.email).split("@")[0];
+          }
+          return "User";
+        }
 
         function normalizeProcessingStatus(rawStatus) {
           const val = String(rawStatus || "").trim();
@@ -2656,6 +2673,7 @@
 
               setWalletDisplay(afterBalance);
 
+              const customerName = resolveCustomerName(currentUser, currentProfileData);
               const serialNumber = await reserveNextOrderSerial();
               orderKey = String(serialNumber);
               const clientOrderId = "FFBD-" + serialNumber + "-" + Date.now();
@@ -2669,6 +2687,8 @@
                 variationId: variationId,
                 uid: currentUser.uid,
                 userId: currentUser.uid,
+                userName: customerName,
+                displayName: customerName,
                 email: currentUser.email || "",
                 playerId: playerId,
                 playerNickname: playerNickname,
@@ -2709,6 +2729,7 @@
                   meta: {
                     firebase_order_key: orderKey,
                     firebase_uid: currentUser.uid,
+                    customer_name: customerName,
                     player_nickname: playerNickname,
                     amount_rs: totalCost
                   }
@@ -2788,6 +2809,7 @@
 
         auth.onAuthStateChanged(function (user) {
           currentUser = user;
+          currentProfileData = null;
           detachWalletListener();
 
           if (user) {
@@ -2805,7 +2827,7 @@
               promoActionBtn.removeAttribute("href");
             }
 
-            const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "User");
+            const displayName = resolveCustomerName(user, null);
             const initial = displayName.charAt(0).toUpperCase() || "U";
             const photoURL = user.photoURL || "";
 
@@ -2825,6 +2847,15 @@
             walletListenerRef = db.ref("users/" + user.uid);
             walletListenerRef.on("value", function (snap) {
               const data = snap.val() || {};
+              currentProfileData = data;
+              const resolvedName = resolveCustomerName(user, data);
+              const resolvedInitial = resolvedName.charAt(0).toUpperCase() || "U";
+              const resolvedPhoto = data.photoURL || data.photo || data.avatar || photoURL;
+
+              applyAvatar(headerGoogleAvatar, headerAvatarFallback, resolvedPhoto, resolvedInitial);
+              applyAvatar(drawerGoogleAvatar, drawerAvatarFallback, resolvedPhoto, resolvedInitial);
+              if (drawerGreeting) drawerGreeting.textContent = "Hi, " + resolvedName;
+
               const rawWallet = data.wallet !== undefined ? data.wallet : (data.balance !== undefined ? data.balance : 0);
               setWalletDisplay(Number(rawWallet) || 0);
             }, function () {
