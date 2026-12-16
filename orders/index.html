@@ -1335,8 +1335,8 @@
             type="text"
             id="orderSearchInput"
             class="orders-search-input"
-            placeholder="Enter Order ID or Player ID"
-            aria-label="Enter Order ID or Player ID"
+            placeholder="Enter Order ID, Username or Player ID"
+            aria-label="Enter Order ID, Username or Player ID"
           >
           <button type="button" class="orders-filter-btn" id="ordersFilterBtn">Filter</button>
         </div>
@@ -1801,6 +1801,34 @@
         return 'pending';
       }
 
+      function extractUsername(ord) {
+        if (!ord || typeof ord !== 'object') return '';
+        const raw = ord.RobloxUsername ?? ord.robloxUsername ?? ord.username ?? ord.Username ?? '';
+        const cleaned = String(raw).trim();
+        if (!cleaned) return '';
+        const lower = cleaned.toLowerCase();
+        if (lower === 'n/a' || lower === 'na' || lower === 'null' || lower === 'undefined' || lower === 'none') {
+          return '';
+        }
+        return cleaned;
+      }
+
+      function extractPlayerId(ord) {
+        if (!ord || typeof ord !== 'object') return '';
+        const raw = ord.playerId ?? ord.uid ?? ord.playerUid ?? ord.accountId ?? '';
+        const cleaned = String(raw).trim();
+        if (!cleaned) return '';
+        const lower = cleaned.toLowerCase();
+        if (lower === 'n/a' || lower === 'na' || lower === 'null' || lower === 'undefined' || lower === 'none') {
+          return '';
+        }
+        return cleaned;
+      }
+
+      function isValidOrderRecord(ord) {
+        return Boolean(extractUsername(ord) && extractPlayerId(ord));
+      }
+
       function escapeHtml(str) {
         return String(str || '')
           .replace(/&/g, '&amp;')
@@ -1818,15 +1846,24 @@
         if (!container) return;
 
         const filtered = allOrdersList.filter(function(ord) {
+          if (!isValidOrderRecord(ord)) {
+            return false;
+          }
           const st = normalizeStatus(ord.status);
           if (activeStatusFilter !== 'all' && st !== activeStatusFilter) {
             return false;
           }
           if (query !== '') {
             const orderIdStr = String(ord.orderId || ord.id || '').toLowerCase();
-            const playerIdStr = String(ord.playerId || ord.uid || ord.playerUid || ord.accountId || '').toLowerCase();
+            const usernameStr = extractUsername(ord).toLowerCase();
+            const playerIdStr = extractPlayerId(ord).toLowerCase();
             const pkgStr = String(ord.packageName || ord.item || ord.productName || ord.gameName || '').toLowerCase();
-            return orderIdStr.includes(query) || playerIdStr.includes(query) || pkgStr.includes(query);
+            return (
+              orderIdStr.includes(query) ||
+              usernameStr.includes(query) ||
+              playerIdStr.includes(query) ||
+              pkgStr.includes(query)
+            );
           }
           return true;
         });
@@ -1835,7 +1872,7 @@
           container.innerHTML = `
             <div class="orders-empty-box">
               <p class="orders-empty-title">No Orders Found</p>
-              <p class="orders-empty-sub">${query || activeStatusFilter !== 'all' ? 'No matching orders for your search.' : 'You have not placed any orders yet.'}</p>
+              <p class="orders-empty-sub">${query || activeStatusFilter !== 'all' ? 'No matching orders for your search.' : 'No orders with Username and Player ID found.'}</p>
             </div>
           `;
           return;
@@ -1846,7 +1883,8 @@
           const dateStr = formatExactOrderDate(ord.createdAt || ord.date || ord.timestamp);
           const pkgName = ord.packageName || ord.item || ord.variation || ord.productName || ord.gameName || 'Top-Up Package';
           const qty = ord.quantity || ord.qty || 1;
-          const playerId = ord.playerId || ord.uid || ord.playerUid || ord.accountId || 'N/A';
+          const username = extractUsername(ord);
+          const playerId = extractPlayerId(ord);
           const price = Number(ord.total || ord.amount || ord.price || 0);
           const normStatus = normalizeStatus(ord.status);
           const statusClass = normStatus === 'completed'
@@ -1859,6 +1897,7 @@
               <p class="order-line"><strong>Date:</strong> ${escapeHtml(dateStr)}</p>
               <p class="order-line"><strong>Package:</strong> ${escapeHtml(pkgName)}</p>
               <p class="order-line"><strong>Quantity:</strong> ${escapeHtml(qty)}</p>
+              <p class="order-line"><strong>Username:</strong> ${escapeHtml(username)}</p>
               <p class="order-line"><strong>Player ID:</strong> ${escapeHtml(playerId)}</p>
               <p class="order-line"><strong>Price:</strong> ${price} RS</p>
               <p class="order-line"><strong>Status:</strong> <span class="${statusClass}">${escapeHtml(normStatus)}</span></p>
