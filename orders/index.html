@@ -1815,7 +1815,7 @@
 
       function extractPlayerId(ord) {
         if (!ord || typeof ord !== 'object') return '';
-        const raw = ord.playerId ?? ord.uid ?? ord.playerUid ?? ord.accountId ?? '';
+        const raw = ord.playerId ?? ord.PlayerId ?? '';
         const cleaned = String(raw).trim();
         if (!cleaned) return '';
         const lower = cleaned.toLowerCase();
