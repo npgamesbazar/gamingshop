@@ -618,22 +618,20 @@
       color: #111827;
     }
 
-    .status-text-completed {
+    .status-text-complete {
       color: #2e9e5b;
       font-weight: 700;
-      text-transform: lowercase;
     }
 
-    .status-text-pending {
-      color: #d97706;
+    .status-text-processing {
+      color: #2563eb;
       font-weight: 700;
-      text-transform: lowercase;
     }
 
-    .status-text-cancelled {
+    .status-text-cancelled,
+    .status-text-rejected {
       color: #dc2626;
       font-weight: 700;
-      text-transform: lowercase;
     }
 
     .orders-empty-box {
@@ -1343,9 +1341,10 @@
 
         <div class="status-filter-drawer" id="statusFilterDrawer">
           <button type="button" class="status-chip active" data-status="all">All</button>
-          <button type="button" class="status-chip" data-status="completed">Completed</button>
-          <button type="button" class="status-chip" data-status="pending">Pending</button>
-          <button type="button" class="status-chip" data-status="cancelled">Cancelled</button>
+          <button type="button" class="status-chip" data-status="Processing">Processing</button>
+          <button type="button" class="status-chip" data-status="Complete">Complete</button>
+          <button type="button" class="status-chip" data-status="Cancelled">Cancelled</button>
+          <button type="button" class="status-chip" data-status="Rejected">Rejected</button>
         </div>
 
         <div class="orders-list" id="ordersListContainer"></div>
@@ -1791,14 +1790,24 @@
       }
 
       function normalizeStatus(raw) {
-        const s = String(raw || 'pending').toLowerCase().trim();
-        if (s === 'completed' || s === 'complete' || s === 'success' || s === 'delivered' || s === 'approved') {
-          return 'completed';
+        const s = String(raw || '').toLowerCase().trim();
+        if (s === 'complete' || s === 'completed' || s === 'success' || s === 'delivered' || s === 'approved') {
+          return 'Complete';
         }
-        if (s === 'cancelled' || s === 'canceled' || s === 'failed' || s === 'rejected' || s === 'refunded') {
-          return 'cancelled';
+        if (s === 'rejected' || s === 'reject') {
+          return 'Rejected';
         }
-        return 'pending';
+        if (s === 'cancelled' || s === 'canceled' || s === 'cancel' || s === 'failed' || s === 'refunded') {
+          return 'Cancelled';
+        }
+        return 'Processing';
+      }
+
+      function getStatusCssClass(label) {
+        if (label === 'Complete') return 'status-text-complete';
+        if (label === 'Rejected') return 'status-text-rejected';
+        if (label === 'Cancelled') return 'status-text-cancelled';
+        return 'status-text-processing';
       }
 
       function extractUsername(ord) {
@@ -1880,9 +1889,7 @@
           const playerId = extractPlayerId(ord);
           const price = Number(ord.total || ord.amount || ord.price || 0);
           const normStatus = normalizeStatus(ord.status);
-          const statusClass = normStatus === 'completed'
-            ? 'status-text-completed'
-            : (normStatus === 'cancelled' ? 'status-text-cancelled' : 'status-text-pending');
+          const statusClass = getStatusCssClass(normStatus);
 
           const usernameRow = username
             ? `<p class="order-line"><strong>Username:</strong> ${escapeHtml(username)}</p>`
