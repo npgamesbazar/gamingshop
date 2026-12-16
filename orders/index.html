@@ -19,6 +19,59 @@
   <link rel="apple-touch-icon" href="https://alicstore.com/uploads/settings/01M0AG1YXMKT35VVNKPN6TZHTZ.jpg">
   <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
 
+  <!-- Hide page until auth is confirmed so logged-out users never see loading/orders UI -->
+  <style id="authGateStyle">
+    html {
+      visibility: hidden;
+    }
+    html.auth-ready {
+      visibility: visible;
+    }
+  </style>
+
+  <!-- FIREBASE SDK LOADED EARLY FOR INSTANT SESSION CHECK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+  <script>
+    const LOGIN_URL = "https://bikramthingtamang.com.np/login";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW1AClfxeCcJApDqyEPu8XGrePuugbCJg",
+      authDomain: "np-games-bazar.firebaseapp.com",
+      databaseURL: "https://np-games-bazar-default-rtdb.firebaseio.com",
+      projectId: "np-games-bazar",
+      storageBucket: "np-games-bazar.firebasestorage.app",
+      messagingSenderId: "238705069797",
+      appId: "1:238705069797:web:53d14b6eeb071a46090e0c",
+      measurementId: "G-31KFZVC7VS"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    function redirectToLoginImmediate() {
+      document.documentElement.classList.remove("auth-ready");
+      document.documentElement.style.visibility = "hidden";
+      window.location.replace(LOGIN_URL);
+    }
+
+    function revealVerifiedPage() {
+      document.documentElement.style.visibility = "";
+      document.documentElement.classList.add("auth-ready");
+    }
+
+    // Re-check session whenever arriving from another page or browser back/forward cache
+    window.addEventListener("pageshow", function () {
+      auth.currentUser ? revealVerifiedPage() : redirectToLoginImmediate();
+    });
+  </script>
+
   <style>
     :root {
       --theme-color: #2563EB;
@@ -81,7 +134,7 @@
       max-width: 100%;
     }
 
-    /* HEADER (SAME STORE LOGO & NAVIGATION) */
+    /* HEADER */
     .header {
       position: fixed;
       top: 0;
@@ -172,41 +225,10 @@
       color: var(--theme-color);
     }
 
-    .btn-login {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 13px;
-      border-radius: 7px;
-      background-color: var(--theme-color);
-      border: 1.5px solid var(--theme-color);
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
-      flex-shrink: 0;
-      cursor: pointer;
-      transition: background-color 0.2s ease, transform 0.15s ease;
-    }
-
-    .btn-login.visible {
-      display: inline-flex;
-    }
-
-    .btn-login:hover {
-      background-color: var(--theme-dark);
-      border-color: var(--theme-dark);
-    }
-
     .auth-header-box {
-      display: none;
+      display: inline-flex;
       align-items: center;
       gap: 9px;
-    }
-
-    .auth-header-box.active {
-      display: inline-flex;
     }
 
     .wallet-pill-btn {
@@ -1190,7 +1212,7 @@
 </head>
 <body>
   <div class="body-bg">
-    <!-- HEADER (SAME NP GAMES BAZAR STORE LOGO) -->
+    <!-- HEADER -->
     <header class="header" id="stickyHeader">
       <div class="container">
         <nav class="nav-bar">
@@ -1203,10 +1225,6 @@
               <a href="https://bikramthingtamang.com.np/contact-us" class="nav-link" target="_blank" rel="noopener">Contact Us</a>
             </div>
 
-            <!-- Logged-out Login Button -->
-            <a href="https://bikramthingtamang.com.np/login" class="btn-login" id="headerLoginBtn">Login</a>
-
-            <!-- Logged-in Wallet + Google Photo -->
             <div class="auth-header-box" id="authHeaderBox">
               <button type="button" class="wallet-pill-btn" id="headerWalletBtn" title="Wallet Balance">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1380,13 +1398,8 @@
           <button type="button" class="status-chip" data-status="cancelled">Cancelled</button>
         </div>
 
-        <!-- Orders List -->
-        <div class="orders-list" id="ordersListContainer">
-          <div class="orders-empty-box">
-            <p class="orders-empty-title">Loading Orders...</p>
-            <p class="orders-empty-sub">Checking your account session...</p>
-          </div>
-        </div>
+        <!-- Orders List (starts blank, never shows loading/login boxes) -->
+        <div class="orders-list" id="ordersListContainer"></div>
       </section>
     </main>
 
@@ -1606,32 +1619,7 @@
       </div>
     </div>
 
-    <!-- FIREBASE SDK -->
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-
     <script>
-      const LOGIN_URL = "https://bikramthingtamang.com.np/login";
-
-      const firebaseConfig = {
-        apiKey: "AIzaSyCW1AClfxeCcJApDqyEPu8XGrePuugbCJg",
-        authDomain: "np-games-bazar.firebaseapp.com",
-        databaseURL: "https://np-games-bazar-default-rtdb.firebaseio.com",
-        projectId: "np-games-bazar",
-        storageBucket: "np-games-bazar.firebasestorage.app",
-        messagingSenderId: "238705069797",
-        appId: "1:238705069797:web:53d14b6eeb071a46090e0c",
-        measurementId: "G-31KFZVC7VS"
-      };
-
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-      }
-
-      const auth = firebase.auth();
-      const db = firebase.database();
-
       window.toastr = {
         show: function(type, message) {
           var container = document.getElementById('toast-container');
@@ -1725,12 +1713,12 @@
         drawerLogoutBtn.addEventListener('click', async function() {
           closeAccountDrawer();
           if (!auth.currentUser) {
-            window.location.replace(LOGIN_URL);
+            redirectToLoginImmediate();
             return;
           }
           try {
             await auth.signOut();
-            window.location.replace(LOGIN_URL);
+            redirectToLoginImmediate();
           } catch (err) {
             toastr.error(err.message || 'Could not log out.');
           }
@@ -1740,7 +1728,6 @@
       let currentUser = null;
       let userDbRef = null;
       let ordersDbRef = null;
-      let isAuthResolved = false;
       let allOrdersList = [];
       let activeStatusFilter = 'all';
 
@@ -1802,28 +1789,6 @@
             drawerImg.style.display = 'none';
           }
           if (drawerFallback) drawerFallback.style.display = 'flex';
-        }
-      }
-
-      function setHeaderAuthState(isLoggedIn) {
-        const loginBtn = document.getElementById('headerLoginBtn');
-        const authBox = document.getElementById('authHeaderBox');
-
-        if (!isAuthResolved) {
-          if (loginBtn) loginBtn.classList.remove('visible');
-          if (authBox) authBox.classList.remove('active');
-          return;
-        }
-
-        if (isLoggedIn) {
-          if (loginBtn) loginBtn.classList.remove('visible');
-          if (authBox) authBox.classList.add('active');
-        } else {
-          if (loginBtn) {
-            loginBtn.classList.add('visible');
-            loginBtn.setAttribute('href', LOGIN_URL);
-          }
-          if (authBox) authBox.classList.remove('active');
         }
       }
 
@@ -1986,12 +1951,8 @@
         });
       }
 
-      /* AUTH LISTENER: REDIRECT UNLOGGED-IN USERS STRAIGHT TO LOGIN PAGE */
-      setHeaderAuthState(false);
-
+      /* AUTH LISTENER: REDIRECT IMMEDIATELY IF NOT LOGGED IN */
       auth.onAuthStateChanged(function(user) {
-        isAuthResolved = true;
-
         if (userDbRef) {
           userDbRef.off();
           userDbRef = null;
@@ -2004,13 +1965,12 @@
         if (!user) {
           currentUser = null;
           allOrdersList = [];
-          setHeaderAuthState(false);
-          window.location.replace(LOGIN_URL);
+          redirectToLoginImmediate();
           return;
         }
 
         currentUser = user;
-        setHeaderAuthState(true);
+        revealVerifiedPage();
 
         const fallbackName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
         const initial = fallbackName.trim().charAt(0).toUpperCase() || 'U';
