@@ -628,6 +628,11 @@
       font-weight: 700;
     }
 
+    .status-text-pending {
+      color: #d97706;
+      font-weight: 700;
+    }
+
     .status-text-cancelled,
     .status-text-rejected {
       color: #dc2626;
@@ -1341,6 +1346,7 @@
 
         <div class="status-filter-drawer" id="statusFilterDrawer">
           <button type="button" class="status-chip active" data-status="all">All</button>
+          <button type="button" class="status-chip" data-status="Pending">Pending</button>
           <button type="button" class="status-chip" data-status="Processing">Processing</button>
           <button type="button" class="status-chip" data-status="Complete">Complete</button>
           <button type="button" class="status-chip" data-status="Cancelled">Cancelled</button>
@@ -1800,6 +1806,12 @@
         if (s === 'cancelled' || s === 'canceled' || s === 'cancel' || s === 'failed' || s === 'refunded') {
           return 'Cancelled';
         }
+        if (s === 'pending') {
+          return 'Pending';
+        }
+        if (s === 'processing' || s === 'process') {
+          return 'Processing';
+        }
         return 'Processing';
       }
 
@@ -1807,6 +1819,7 @@
         if (label === 'Complete') return 'status-text-complete';
         if (label === 'Rejected') return 'status-text-rejected';
         if (label === 'Cancelled') return 'status-text-cancelled';
+        if (label === 'Pending') return 'status-text-pending';
         return 'status-text-processing';
       }
 
