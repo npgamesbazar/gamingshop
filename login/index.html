@@ -1712,6 +1712,7 @@
       let ordersDbRef = null;
       let allOrdersList = [];
       let activeStatusFilter = 'all';
+      let noUserRedirectTimer = null;
 
       function resolveNumericBalance(data) {
         if (!data || typeof data !== "object") return 0;
@@ -1935,6 +1936,10 @@
 
       /* AUTH LISTENER */
       auth.onAuthStateChanged(function(user) {
+        if (noUserRedirectTimer) {
+          clearTimeout(noUserRedirectTimer);
+          noUserRedirectTimer = null;
+        }
         if (userDbRef) {
           userDbRef.off();
           userDbRef = null;
@@ -1947,7 +1952,11 @@
         if (!user) {
           currentUser = null;
           allOrdersList = [];
-          goToLoginPage();
+          noUserRedirectTimer = setTimeout(function() {
+            if (!auth.currentUser) {
+              goToLoginPage();
+            }
+          }, 900);
           return;
         }
 
