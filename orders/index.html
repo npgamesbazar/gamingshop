@@ -58,10 +58,6 @@
     body {
       padding-top: 66px;
       padding-bottom: 68px;
-      display: none;
-    }
-
-    body.auth-verified {
       display: block;
     }
 
@@ -1189,12 +1185,12 @@
                   <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
                   <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
                 </svg>
-                <span id="headerWalletText">...</span>
+                <span id="headerWalletText">0 RS</span>
               </button>
 
               <button type="button" class="user-avatar-trigger" id="headerAvatarBtn" aria-label="Open Account Menu" title="Account Menu">
                 <img id="headerGoogleAvatar" src="" alt="Google Profile" referrerpolicy="no-referrer" style="display:none;">
-                <span id="headerAvatarFallback" class="user-avatar-fallback">...</span>
+                <span id="headerAvatarFallback" class="user-avatar-fallback">U</span>
               </button>
             </div>
           </div>
@@ -1208,11 +1204,11 @@
       <div class="drawer-profile-header">
         <div class="drawer-avatar-ring" id="drawerAvatarBox">
           <img id="drawerAvatarImg" src="" alt="Profile Photo" referrerpolicy="no-referrer" style="display:none;">
-          <span id="drawerAvatarFallback">...</span>
+          <span id="drawerAvatarFallback">U</span>
         </div>
         <div class="drawer-user-meta">
-          <p class="drawer-greeting" id="drawerGreeting">Loading...</p>
-          <p class="drawer-email" id="drawerEmail">Checking session...</p>
+          <p class="drawer-greeting" id="drawerGreeting">Hi, User</p>
+          <p class="drawer-email" id="drawerEmail"></p>
         </div>
       </div>
 
@@ -1574,6 +1570,8 @@
 
     <script>
       const LOGIN_URL = "https://bikramthingtamang.com.np/login";
+      const CACHE_ORDERS_KEY = "np_gb_fast_orders_v1";
+      const CACHE_USER_KEY = "np_gb_fast_user_v1";
 
       const firebaseConfig = {
         apiKey: "AIzaSyCW1AClfxeCcJApDqyEPu8XGrePuugbCJg",
@@ -1593,12 +1591,15 @@
       const auth = firebase.auth();
       const db = firebase.database();
 
-      function showVerifiedBody() {
-        document.body.classList.add("auth-verified");
+      function clearLocalCache() {
+        try {
+          localStorage.removeItem(CACHE_ORDERS_KEY);
+          localStorage.removeItem(CACHE_USER_KEY);
+        } catch (_) {}
       }
 
       function goToLoginPage() {
-        document.body.classList.remove("auth-verified");
+        clearLocalCache();
         window.location.replace(LOGIN_URL);
       }
 
@@ -1617,10 +1618,10 @@
 
           function removeToast() {
             toast.style.opacity = '0';
-            toast.style.transition = 'opacity 0.25s ease';
+            toast.style.transition = 'opacity 0.2s ease';
             setTimeout(function() {
               if (toast.parentNode) toast.parentNode.removeChild(toast);
-            }, 250);
+            }, 200);
           }
 
           toast.querySelector('.toast-close-button').addEventListener('click', removeToast);
@@ -1694,25 +1695,17 @@
       if (drawerLogoutBtn) {
         drawerLogoutBtn.addEventListener('click', async function() {
           closeAccountDrawer();
-          if (!auth.currentUser) {
-            goToLoginPage();
-            return;
-          }
           try {
             await auth.signOut();
-            goToLoginPage();
-          } catch (err) {
-            toastr.error(err.message || 'Could not log out.');
-          }
+          } catch (_) {}
+          goToLoginPage();
         });
       }
 
-      let currentUser = null;
       let userDbRef = null;
       let ordersDbRef = null;
       let allOrdersList = [];
       let activeStatusFilter = 'all';
-      let noUserRedirectTimer = null;
 
       function resolveNumericBalance(data) {
         if (!data || typeof data !== "object") return 0;
@@ -1822,7 +1815,7 @@
         const searchInput = document.getElementById('orderSearchInput');
         const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
 
-        if (!container || !currentUser) return;
+        if (!container) return;
 
         const filtered = allOrdersList.filter(function(ord) {
           const st = normalizeStatus(ord.status);
@@ -1848,7 +1841,7 @@
           return;
         }
 
-        container.innerHTML = filtered.map(function(ord, index) {
+        const htmlChunks = filtered.map(function(ord, index) {
           const orderId = ord.orderId || ord.id || ('1000' + (index + 1));
           const dateStr = formatExactOrderDate(ord.createdAt || ord.date || ord.timestamp);
           const pkgName = ord.packageName || ord.item || ord.variation || ord.productName || ord.gameName || 'Top-Up Package';
@@ -1871,8 +1864,36 @@
               <p class="order-line"><strong>Status:</strong> <span class="${statusClass}">${escapeHtml(normStatus)}</span></p>
             </div>
           `;
-        }).join('');
+        });
+
+        container.innerHTML = htmlChunks.join('');
       }
+
+      /* HYDRATE INSTANTLY FROM LOCAL CACHE BEFORE FIREBASE RESPONDS */
+      (function hydrateFromCache() {
+        try {
+          const cachedUserRaw = localStorage.getItem(CACHE_USER_KEY);
+          if (cachedUserRaw) {
+            const u = JSON.parse(cachedUserRaw);
+            const name = u.name || 'User';
+            const initChar = name.trim().charAt(0).toUpperCase() || 'U';
+            const walletEl = document.getElementById('headerWalletText');
+            if (walletEl && typeof u.balance !== 'undefined') {
+              walletEl.textContent = Number(u.balance || 0) + ' RS';
+            }
+            applyHeaderAndDrawerAvatar(u.photoURL || '', initChar, name, u.email || '');
+          }
+
+          const cachedOrdersRaw = localStorage.getItem(CACHE_ORDERS_KEY);
+          if (cachedOrdersRaw) {
+            const parsed = JSON.parse(cachedOrdersRaw);
+            if (Array.isArray(parsed)) {
+              allOrdersList = parsed;
+              renderOrdersList();
+            }
+          }
+        } catch (_) {}
+      })();
 
       /* SEARCH & FILTER INTERACTIONS */
       const orderSearchInput = document.getElementById('orderSearchInput');
@@ -1927,19 +1948,17 @@
             return tb - ta;
           });
           allOrdersList = list;
+          try {
+            localStorage.setItem(CACHE_ORDERS_KEY, JSON.stringify(list));
+          } catch (_) {}
           renderOrdersList();
         }, function() {
-          allOrdersList = [];
           renderOrdersList();
         });
       }
 
-      /* AUTH LISTENER */
+      /* AUTH LISTENER — GUEST USER HUNE BITTIKAI LOGIN MA REDIRECT */
       auth.onAuthStateChanged(function(user) {
-        if (noUserRedirectTimer) {
-          clearTimeout(noUserRedirectTimer);
-          noUserRedirectTimer = null;
-        }
         if (userDbRef) {
           userDbRef.off();
           userDbRef = null;
@@ -1949,33 +1968,43 @@
           ordersDbRef = null;
         }
 
-        if (!user) {
-          currentUser = null;
+        if (!user || user.isAnonymous) {
           allOrdersList = [];
-          noUserRedirectTimer = setTimeout(function() {
-            if (!auth.currentUser) {
-              goToLoginPage();
-            }
-          }, 900);
+          goToLoginPage();
           return;
         }
-
-        currentUser = user;
-        showVerifiedBody();
 
         const fallbackName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
         const initial = fallbackName.trim().charAt(0).toUpperCase() || 'U';
         applyHeaderAndDrawerAvatar(user.photoURL || '', initial, fallbackName, user.email || '');
+
+        try {
+          localStorage.setItem(CACHE_USER_KEY, JSON.stringify({
+            name: fallbackName,
+            email: user.email || '',
+            photoURL: user.photoURL || '',
+            balance: 0
+          }));
+        } catch (_) {}
 
         userDbRef = db.ref('users/' + user.uid);
         userDbRef.on('value', function(snap) {
           const data = snap.val() || {};
           const bal = resolveNumericBalance(data);
           const name = data.name || data.displayName || fallbackName;
+          const email = data.email || user.email || '';
           const photo = data.photoURL || user.photoURL || '';
           const initChar = name.trim().charAt(0).toUpperCase() || 'U';
           document.getElementById('headerWalletText').textContent = bal + ' RS';
-          applyHeaderAndDrawerAvatar(photo, initChar, name, data.email || user.email || '');
+          applyHeaderAndDrawerAvatar(photo, initChar, name, email);
+          try {
+            localStorage.setItem(CACHE_USER_KEY, JSON.stringify({
+              name: name,
+              email: email,
+              photoURL: photo,
+              balance: bal
+            }));
+          } catch (_) {}
         });
 
         subscribeToUserOrders(user.uid);
