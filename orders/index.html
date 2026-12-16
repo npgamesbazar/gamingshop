@@ -19,89 +19,10 @@
   <link rel="apple-touch-icon" href="https://alicstore.com/uploads/settings/01M0AG1YXMKT35VVNKPN6TZHTZ.jpg">
   <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
 
-  <style id="authGateStyle">
-    html {
-      display: none !important;
-    }
-    html.auth-ready {
-      display: block !important;
-    }
-  </style>
-
-  <!-- INSTANT PRE-RENDER SESSION CHECK BEFORE BODY PARSES -->
-  <script>
-    (function () {
-      var LOGIN_URL = "https://bikramthingtamang.com.np/login";
-      var API_KEY = "AIzaSyCW1AClfxeCcJApDqyEPu8XGrePuugbCJg";
-
-      function hasStoredFirebaseSession() {
-        try {
-          var prefix = "firebase:authUser:" + API_KEY + ":";
-          for (var i = 0; i < localStorage.length; i++) {
-            var k = localStorage.key(i);
-            if (k && k.indexOf(prefix) === 0) {
-              var raw = localStorage.getItem(k);
-              if (raw && raw !== "null" && raw !== "{}") {
-                var parsed = JSON.parse(raw);
-                if (parsed && (parsed.uid || parsed.email)) {
-                  return true;
-                }
-              }
-            }
-          }
-        } catch (e) {}
-        return false;
-      }
-
-      if (!hasStoredFirebaseSession()) {
-        window.location.replace(LOGIN_URL);
-      }
-    })();
-  </script>
-
   <!-- FIREBASE SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-
-  <script>
-    const LOGIN_URL = "https://bikramthingtamang.com.np/login";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCW1AClfxeCcJApDqyEPu8XGrePuugbCJg",
-      authDomain: "np-games-bazar.firebaseapp.com",
-      databaseURL: "https://np-games-bazar-default-rtdb.firebaseio.com",
-      projectId: "np-games-bazar",
-      storageBucket: "np-games-bazar.firebasestorage.app",
-      messagingSenderId: "238705069797",
-      appId: "1:238705069797:web:53d14b6eeb071a46090e0c",
-      measurementId: "G-31KFZVC7VS"
-    };
-
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-
-    const auth = firebase.auth();
-    const db = firebase.database();
-
-    function redirectToLoginImmediate() {
-      document.documentElement.classList.remove("auth-ready");
-      window.location.replace(LOGIN_URL);
-    }
-
-    function revealVerifiedPage() {
-      document.documentElement.classList.add("auth-ready");
-    }
-
-    window.addEventListener("pageshow", function () {
-      if (!auth.currentUser) {
-        redirectToLoginImmediate();
-      } else {
-        revealVerifiedPage();
-      }
-    });
-  </script>
 
   <style>
     :root {
@@ -137,6 +58,11 @@
     body {
       padding-top: 66px;
       padding-bottom: 68px;
+      display: none;
+    }
+
+    body.auth-verified {
+      display: block;
     }
 
     @media (min-width: 768px) {
@@ -1647,6 +1573,35 @@
     </div>
 
     <script>
+      const LOGIN_URL = "https://bikramthingtamang.com.np/login";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyCW1AClfxeCcJApDqyEPu8XGrePuugbCJg",
+        authDomain: "np-games-bazar.firebaseapp.com",
+        databaseURL: "https://np-games-bazar-default-rtdb.firebaseio.com",
+        projectId: "np-games-bazar",
+        storageBucket: "np-games-bazar.firebasestorage.app",
+        messagingSenderId: "238705069797",
+        appId: "1:238705069797:web:53d14b6eeb071a46090e0c",
+        measurementId: "G-31KFZVC7VS"
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+
+      const auth = firebase.auth();
+      const db = firebase.database();
+
+      function showVerifiedBody() {
+        document.body.classList.add("auth-verified");
+      }
+
+      function goToLoginPage() {
+        document.body.classList.remove("auth-verified");
+        window.location.replace(LOGIN_URL);
+      }
+
       window.toastr = {
         show: function(type, message) {
           var container = document.getElementById('toast-container');
@@ -1740,12 +1695,12 @@
         drawerLogoutBtn.addEventListener('click', async function() {
           closeAccountDrawer();
           if (!auth.currentUser) {
-            redirectToLoginImmediate();
+            goToLoginPage();
             return;
           }
           try {
             await auth.signOut();
-            redirectToLoginImmediate();
+            goToLoginPage();
           } catch (err) {
             toastr.error(err.message || 'Could not log out.');
           }
@@ -1757,6 +1712,7 @@
       let ordersDbRef = null;
       let allOrdersList = [];
       let activeStatusFilter = 'all';
+      let noUserRedirectTimer = null;
 
       function resolveNumericBalance(data) {
         if (!data || typeof data !== "object") return 0;
@@ -1980,6 +1936,10 @@
 
       /* AUTH LISTENER */
       auth.onAuthStateChanged(function(user) {
+        if (noUserRedirectTimer) {
+          clearTimeout(noUserRedirectTimer);
+          noUserRedirectTimer = null;
+        }
         if (userDbRef) {
           userDbRef.off();
           userDbRef = null;
@@ -1992,12 +1952,16 @@
         if (!user) {
           currentUser = null;
           allOrdersList = [];
-          redirectToLoginImmediate();
+          noUserRedirectTimer = setTimeout(function() {
+            if (!auth.currentUser) {
+              goToLoginPage();
+            }
+          }, 900);
           return;
         }
 
         currentUser = user;
-        revealVerifiedPage();
+        showVerifiedBody();
 
         const fallbackName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
         const initial = fallbackName.trim().charAt(0).toUpperCase() || 'U';
