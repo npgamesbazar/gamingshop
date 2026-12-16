@@ -1557,7 +1557,7 @@
           <span>My Transactions</span>
         </a>
 
-        <a href="/balance" class="drawer-menu-item">
+        <a href="https://bikramthingtamang.com.np/add-fund" class="drawer-menu-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="5" width="18" height="14" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/>
             <line x1="9" y1="12" x2="15" y2="12"/>
@@ -2107,7 +2107,7 @@
         <span>My Orders</span>
       </a>
 
-      <a href="https://bikramthingtamang.com.np/balance" class="bottom-balance-item" id="bottomBalanceBtn">
+      <a href="https://bikramthingtamang.com.np/add-fund" class="bottom-balance-item" id="bottomBalanceBtn">
         <span class="bottom-balance-circle">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="12" y1="5" x2="12" y2="19"/>
@@ -2493,7 +2493,7 @@
         }
         if (headerWalletBtn) {
           headerWalletBtn.addEventListener("click", function () {
-            window.location.href = "/balance";
+            window.location.href = "https://bikramthingtamang.com.np/add-fund";
           });
         }
 
@@ -2554,7 +2554,7 @@
             const requiredCost = getRequiredCost();
             if (requiredCost > 0 && currentWalletBalance < requiredCost) {
               window.toastr.warning("Insufficient wallet balance. Please add fund first.");
-              window.location.href = "/balance";
+              window.location.href = "https://bikramthingtamang.com.np/add-fund";
             }
           });
         }
@@ -2624,7 +2624,7 @@
             if (currentWalletBalance < totalCost) {
               window.toastr.warning("Insufficient wallet balance. Redirecting to Add Fund...");
               setTimeout(function () {
-                window.location.href = "/balance";
+                window.location.href = "https://bikramthingtamang.com.np/add-fund";
               }, 700);
               return;
             }
