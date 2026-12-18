@@ -2486,6 +2486,7 @@
               orderKey = String(serialNumber);
               const clientOrderId = "UNIPIN-BD-" + serialNumber + "-" + Date.now();
               const now = new Date();
+              const formattedPackageName = quantity > 1 ? (packageName + " " + quantity + "X") : packageName;
 
               const orderPayload = {
                 serialNumber: serialNumber,
@@ -2499,8 +2500,8 @@
                 displayName: customerName,
                 accountEmail: currentUser.email || "",
                 product: "UniPin Gift Card (BD)",
-                packageName: packageName,
-                reason: "UniPin Gift Card (BD) - " + packageName,
+                packageName: formattedPackageName,
+                reason: "UniPin Gift Card (BD) - " + formattedPackageName,
                 unitPrice: unitPrice,
                 quantity: quantity,
                 amount: totalCost,
