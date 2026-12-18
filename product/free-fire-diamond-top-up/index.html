@@ -744,6 +744,13 @@
       font-weight: 600;
       color: #0f172a;
     }
+    .selected-pkg-preview {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2563EB;
+      margin-top: 2px;
+      min-height: 16px;
+    }
     .quantity-options {
       display: flex;
       align-items: center;
@@ -1827,7 +1834,10 @@
               <!-- Quantity -->
               <section class="right-section">
                 <div class="quantity-container">
-                  <div class="quantity-label">Quantity</div>
+                  <div>
+                    <div class="quantity-label">Quantity</div>
+                    <div class="selected-pkg-preview" id="selected_pkg_preview"></div>
+                  </div>
                   <div>
                     <label for="quantity" style="display:none;">Quantity</label>
                     <div class="quantity-options">
@@ -2641,6 +2651,7 @@
             const quantity = parseInt(document.getElementById("quantity")?.value || "1", 10) || 1;
             const unitPrice = parseFloat(document.getElementById("package_price")?.value || "0");
             const totalCost = unitPrice * quantity;
+            const displayPackageName = quantity > 1 ? (quantity + "x " + packageName) : packageName;
 
             if (!packageName || isNaN(unitPrice) || unitPrice <= 0 || !variationId) {
               window.toastr.error("Please select a valid recharge package first.");
@@ -2720,7 +2731,8 @@
                 playerNickname: playerNickname,
                 product: "FREEFIRE TOPUP",
                 packageName: packageName,
-                reason: "Free Fire Top Up (" + playerId + ") - " + packageName,
+                displayPackageName: displayPackageName,
+                reason: "Free Fire Top Up (" + playerId + ") - " + displayPackageName,
                 unitPrice: unitPrice,
                 quantity: quantity,
                 amount: totalCost,
@@ -2757,6 +2769,7 @@
                     firebase_uid: currentUser.uid,
                     customer_name: customerName,
                     player_nickname: playerNickname,
+                    package_label: displayPackageName,
                     amount_rs: totalCost
                   }
                 })
@@ -2953,6 +2966,7 @@
         const $packagePrice = $('#package_price');
         const $packageVariationId = $('#package_variation_id');
         const $totalCost = $('#total_cost');
+        const $selectedPkgPreview = $('#selected_pkg_preview');
 
         function showError($element, message) {
           if ($element.length) {
@@ -2990,6 +3004,42 @@
         });
         $wallet.on('click', function() { $addMoneyInstruction.hide(); });
 
+        function updatePackageQuantityLabel() {
+          var basePkg = ($packageName.val() || '').trim();
+          var qty = parseInt($('#quantity').val(), 10) || 1;
+
+          if (!basePkg) {
+            $selectedPkgPreview.text('');
+          } else {
+            $selectedPkgPreview.text(qty > 1 ? (qty + 'x ' + basePkg) : basePkg);
+          }
+
+          $('.variation_list').each(function() {
+            var $btn = $(this);
+            var origName = String($btn.attr('data-package') || $btn.data('package') || '').trim();
+            if ($btn.hasClass('selected_variation') && qty > 1) {
+              $btn.find('.pkg-name').text(qty + 'x ' + origName);
+            } else {
+              $btn.find('.pkg-name').text(origName);
+            }
+          });
+        }
+
+        function updateTotalCost() {
+          var unitCost = parseFloat($packagePrice.val());
+          var qty = parseInt($('#quantity').val(), 10) || 1;
+          var totalCost = unitCost * qty;
+          if (!isNaN(totalCost)) {
+            $totalCost.text((totalCost % 1 === 0) ? totalCost.toFixed(0) : totalCost.toFixed(2));
+          } else {
+            $totalCost.text("0");
+          }
+          updatePackageQuantityLabel();
+          if (typeof window.syncTopupCheckoutUI === "function") {
+            window.syncTopupCheckoutUI();
+          }
+        }
+
         function selectVariation() {
           $('.variation_list').on('click', function() {
             var clickedVariation = $(this);
@@ -3009,22 +3059,14 @@
               }
             });
 
-            var pkgTitle = clickedVariation.data('package') || clickedVariation.find('.pkg-name').text().trim();
-            var varId = clickedVariation.data('variationId') || clickedVariation.attr('data-variation-id') || '';
+            var pkgTitle = clickedVariation.attr('data-package') || clickedVariation.data('package') || clickedVariation.find('.pkg-name').text().trim();
+            var varId = clickedVariation.attr('data-variation-id') || clickedVariation.data('variationId') || '';
             $('#quantity').val("1");
             $packageName.val(pkgTitle);
             $packageVariationId.val(varId);
-            $packagePrice.val(clickedVariation.data('price'));
+            $packagePrice.val(clickedVariation.attr('data-price') || clickedVariation.data('price'));
 
-            const unitCost = parseFloat($packagePrice.val());
-            if (!isNaN(unitCost)) {
-              $totalCost.text((unitCost % 1 === 0) ? unitCost.toFixed(0) : unitCost.toFixed(2));
-            } else {
-              $totalCost.text("0");
-            }
-            if (typeof window.syncTopupCheckoutUI === "function") {
-              window.syncTopupCheckoutUI();
-            }
+            updateTotalCost();
           });
         }
 
@@ -3052,22 +3094,13 @@
             } else if ($(this).is('#increase')) {
               $qtyInput.val(currentValue + 1);
             }
-            const unitCost = parseFloat($packagePrice.val());
-            const newQuantity = parseInt($qtyInput.val(), 10) || 1;
-            const newCost = unitCost * newQuantity;
-            if (!isNaN(newCost)) {
-              $totalCost.text((newCost % 1 === 0) ? newCost.toFixed(0) : newCost.toFixed(2));
-            } else {
-              $totalCost.text("0");
-            }
-            if (typeof window.syncTopupCheckoutUI === "function") {
-              window.syncTopupCheckoutUI();
-            }
+            updateTotalCost();
           });
         }
 
         function initializePaymentMethod() {
           $wallet.click();
+          updatePackageQuantityLabel();
         }
 
         var isCheckingUid = false;
