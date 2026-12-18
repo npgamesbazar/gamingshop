@@ -618,6 +618,25 @@
       color: #111827;
     }
 
+    .voucher-code-list {
+      margin-top: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .voucher-code-item {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
     .status-text-complete {
       color: #2e9e5b;
       font-weight: 700;
@@ -1823,20 +1842,49 @@
         return 'status-text-processing';
       }
 
+      function parseVoucherCodes(rawVoucher) {
+        if (!rawVoucher) return [];
+        const text = Array.isArray(rawVoucher)
+          ? rawVoucher.map(function(v) { return String(v || '').trim(); }).filter(Boolean).join('\n')
+          : String(rawVoucher).trim();
+        if (!text) return [];
+
+        const invalidTokens = ['n/a', 'na', 'null', 'undefined', 'none'];
+        if (invalidTokens.includes(text.toLowerCase())) return [];
+
+        const roughParts = text
+          .split(/[\r\n,;|]+/)
+          .map(function(s) { return s.trim(); })
+          .filter(Boolean);
+
+        const codes = [];
+
+        roughParts.forEach(function(part) {
+          const matches = part.match(/[A-Z]{2,}-[A-Z0-9-]+(?:\s+\d{4}(?:-\d{4}){2,})?/gi);
+          if (matches && matches.length > 1) {
+            matches.forEach(function(m) {
+              const cleaned = m.trim();
+              if (cleaned && !invalidTokens.includes(cleaned.toLowerCase())) {
+                codes.push(cleaned);
+              }
+            });
+          } else {
+            codes.push(part);
+          }
+        });
+
+        return codes;
+      }
+
       function extractVoucherCode(ord) {
         if (!ord || typeof ord !== 'object') return '';
-        const raw = ord.voucherCode ?? '';
-        const cleaned = String(raw).trim();
-        if (!cleaned) return '';
-        const lower = cleaned.toLowerCase();
-        if (lower === 'n/a' || lower === 'na' || lower === 'null' || lower === 'undefined' || lower === 'none') {
-          return '';
-        }
-        return cleaned;
+        const codes = parseVoucherCodes(ord.voucherCode ?? '');
+        return codes.join('\n');
       }
 
       function hasVoucherCode(ord) {
-        return extractVoucherCode(ord) !== '';
+        if (!ord || typeof ord !== 'object') return false;
+        return parseVoucherCodes(ord.voucherCode ?? '').length > 0;
       }
 
       function extractUsername(ord) {
@@ -1918,12 +1966,20 @@
           const dateStr = formatExactOrderDate(ord.createdAt || ord.date || ord.timestamp);
           const pkgName = ord.packageName || ord.item || ord.variation || ord.productName || ord.gameName || 'Top-Up Package';
           const qty = ord.quantity || ord.qty || 1;
-          const voucherCode = extractVoucherCode(ord);
+          const voucherCodes = parseVoucherCodes(ord.voucherCode ?? '');
           const username = extractUsername(ord);
           const playerId = extractPlayerId(ord);
           const price = Number(ord.total || ord.amount || ord.price || 0);
           const normStatus = normalizeStatus(ord.status);
           const statusClass = getStatusCssClass(normStatus);
+
+          const voucherHtml = voucherCodes.length > 1
+            ? `<div class="order-line"><strong>Voucher Codes:</strong><div class="voucher-code-list">${
+                voucherCodes.map(function(code, i) {
+                  return `<span class="voucher-code-item">${i + 1}. ${escapeHtml(code)}</span>`;
+                }).join('')
+              }</div></div>`
+            : `<p class="order-line"><strong>Voucher Code:</strong> ${escapeHtml(voucherCodes[0] || '')}</p>`;
 
           const usernameRow = username
             ? `<p class="order-line"><strong>Username:</strong> ${escapeHtml(username)}</p>`
@@ -1939,7 +1995,7 @@
               <p class="order-line"><strong>Date:</strong> ${escapeHtml(dateStr)}</p>
               <p class="order-line"><strong>Package:</strong> ${escapeHtml(pkgName)}</p>
               <p class="order-line"><strong>Quantity:</strong> ${escapeHtml(qty)}</p>
-              <p class="order-line"><strong>Voucher Code:</strong> ${escapeHtml(voucherCode)}</p>
+              ${voucherHtml}
               ${usernameRow}
               ${playerIdRow}
               <p class="order-line"><strong>Price:</strong> ${price} RS</p>
