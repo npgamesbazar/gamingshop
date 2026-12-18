@@ -2446,13 +2446,6 @@
           return "User";
         }
 
-        function formatPackageWithQuantity(baseName, qty) {
-          const cleanName = String(baseName || "").trim();
-          const safeQty = Math.max(1, parseInt(qty, 10) || 1);
-          if (!cleanName) return "";
-          return safeQty > 1 ? (safeQty + "x " + cleanName) : cleanName;
-        }
-
         function normalizeProcessingStatus(rawStatus) {
           const val = String(rawStatus || "").trim();
           if (!val || val.toLowerCase() === "pending") {
@@ -2648,7 +2641,6 @@
             const quantity = parseInt(document.getElementById("quantity")?.value || "1", 10) || 1;
             const unitPrice = parseFloat(document.getElementById("package_price")?.value || "0");
             const totalCost = unitPrice * quantity;
-            const packageLabel = formatPackageWithQuantity(packageName, quantity);
 
             if (!packageName || isNaN(unitPrice) || unitPrice <= 0 || !variationId) {
               window.toastr.error("Please select a valid recharge package first.");
@@ -2713,7 +2705,10 @@
               const clientOrderId = "FFBD-" + serialNumber + "-" + Date.now();
               const now = new Date();
 
-              // UI ma clean packageName rakhne; DB ma quantity-prefixed packageLabel/reason save garne
+              const formattedPackageName = quantity > 1
+                ? packageName + " " + quantity + "X"
+                : packageName;
+
               const orderPayload = {
                 serialNumber: serialNumber,
                 orderId: orderKey,
@@ -2728,10 +2723,9 @@
                 playerId: playerId,
                 playerNickname: playerNickname,
                 product: "FREEFIRE TOPUP",
-                packageName: packageName,
-                packageLabel: packageLabel,
-                displayPackageName: packageLabel,
-                reason: "Free Fire Top Up (" + playerId + ") - " + packageLabel,
+                packageName: formattedPackageName,
+                basePackageName: packageName,
+                reason: "Free Fire Top Up (" + playerId + ") - " + formattedPackageName,
                 unitPrice: unitPrice,
                 quantity: quantity,
                 amount: totalCost,
@@ -2768,7 +2762,6 @@
                     firebase_uid: currentUser.uid,
                     customer_name: customerName,
                     player_nickname: playerNickname,
-                    package_label: packageLabel,
                     amount_rs: totalCost
                   }
                 })
@@ -3012,8 +3005,6 @@
 
             $('.variation_list').each(function() {
               var svg = $(this).find('svg');
-              var basePkg = $(this).attr('data-package') || $(this).find('.pkg-name').text().trim();
-              $(this).find('.pkg-name').text(basePkg);
               if ($(this).hasClass('selected_variation')) {
                 svg.attr('data-icon', 'check-circle');
                 svg.html('<path fill="currentColor" d="M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"></path>');
@@ -3023,7 +3014,7 @@
               }
             });
 
-            var pkgTitle = clickedVariation.attr('data-package') || clickedVariation.data('package') || clickedVariation.find('.pkg-name').text().trim();
+            var pkgTitle = clickedVariation.data('package') || clickedVariation.find('.pkg-name').text().trim();
             var varId = clickedVariation.data('variationId') || clickedVariation.attr('data-variation-id') || '';
             $('#quantity').val("1");
             $packageName.val(pkgTitle);
