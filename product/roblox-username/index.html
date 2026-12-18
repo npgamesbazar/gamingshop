@@ -2487,6 +2487,17 @@
           return hh + ":" + min + ":" + ss;
         }
 
+        function stripMultiplierSuffix(name) {
+          return String(name || "").trim().replace(/\s+\d+X$/i, "").trim();
+        }
+
+        function formatPackageWithQty(baseName, qty) {
+          const cleanBase = stripMultiplierSuffix(baseName);
+          const safeQty = Math.max(1, parseInt(qty, 10) || 1);
+          if (!cleanBase) return "";
+          return safeQty > 1 ? (cleanBase + " " + safeQty + "X") : cleanBase;
+        }
+
         function getRequiredCost() {
           const price = parseFloat(document.getElementById("package_price")?.value || "0");
           const qty = parseInt(document.getElementById("quantity")?.value || "1", 10) || 1;
@@ -2520,6 +2531,7 @@
         }
 
         window.syncTopupCheckoutUI = syncCheckoutButtonState;
+        window.formatPackageWithQty = formatPackageWithQty;
 
         function openDrawer() {
           if (!drawer || !drawerBackdrop) return;
@@ -2652,15 +2664,17 @@
               return;
             }
 
-            const packageName = (document.getElementById("package_name")?.value || "").trim();
+            const rawPackageName = (document.getElementById("package_name")?.value || "").trim();
             const variationId = Number(document.getElementById("package_variation_id")?.value || "0");
             const vertexProductId = Number(document.getElementById("vertex_product_id")?.value || String(VERTEX_ROBLOX_PRODUCT_ID)) || VERTEX_ROBLOX_PRODUCT_ID;
             const robloxUsername = (document.getElementById("player_id")?.value || "").trim();
-            const quantity = parseInt(document.getElementById("quantity")?.value || "1", 10) || 1;
+            const quantity = Math.max(1, parseInt(document.getElementById("quantity")?.value || "1", 10) || 1);
+            const basePackageName = stripMultiplierSuffix(rawPackageName);
+            const packageName = formatPackageWithQty(basePackageName, quantity);
             const unitPrice = parseFloat(document.getElementById("package_price")?.value || "0");
             const totalCost = unitPrice * quantity;
 
-            if (!packageName || isNaN(unitPrice) || unitPrice <= 0 || !variationId) {
+            if (!basePackageName || isNaN(unitPrice) || unitPrice <= 0 || !variationId) {
               window.toastr.error("Please select a valid recharge package first.");
               return;
             }
@@ -2736,7 +2750,9 @@
                 email: currentUser.email || "",
                 robloxUsername: robloxUsername,
                 product: "ROBLOX VIA USERNAME",
+                basePackageName: basePackageName,
                 packageName: packageName,
+                multiplier: quantity > 1 ? (quantity + "X") : "1X",
                 reason: "Roblox Via Username (" + robloxUsername + ") - " + packageName,
                 unitPrice: unitPrice,
                 quantity: quantity,
@@ -2774,6 +2790,8 @@
                     firebase_uid: currentUser.uid,
                     customer_name: customerName,
                     roblox_username: robloxUsername,
+                    base_package_name: basePackageName,
+                    package_name: packageName,
                     amount_rs: totalCost
                   }
                 })
@@ -2960,6 +2978,30 @@
         const $packagePrice = $('#package_price');
         const $packageVariationId = $('#package_variation_id');
         const $totalCost = $('#total_cost');
+        let basePackageTitle = '';
+
+        function updatePackageAndTotal() {
+          const qty = Math.max(1, parseInt($('#quantity').val(), 10) || 1);
+          const unitCost = parseFloat($packagePrice.val());
+
+          if (basePackageTitle) {
+            const displayPkg = (typeof window.formatPackageWithQty === 'function')
+              ? window.formatPackageWithQty(basePackageTitle, qty)
+              : (qty > 1 ? (basePackageTitle + ' ' + qty + 'X') : basePackageTitle);
+            $packageName.val(displayPkg);
+          }
+
+          if (!isNaN(unitCost) && unitCost > 0) {
+            const newCost = unitCost * qty;
+            $totalCost.text((newCost % 1 === 0) ? newCost.toFixed(0) : newCost.toFixed(2));
+          } else {
+            $totalCost.text("0");
+          }
+
+          if (typeof window.syncTopupCheckoutUI === "function") {
+            window.syncTopupCheckoutUI();
+          }
+        }
 
         $('#payment_gateway').on('click', function(e) {
           e.preventDefault();
@@ -2988,20 +3030,12 @@
 
             var pkgTitle = clickedVariation.data('package') || clickedVariation.find('.pkg-name').text().trim();
             var varId = clickedVariation.data('variationId') || clickedVariation.attr('data-variation-id') || '';
+            basePackageTitle = String(pkgTitle).replace(/\s+\d+X$/i, '').trim();
+
             $('#quantity').val("1");
-            $packageName.val(pkgTitle);
             $packageVariationId.val(varId);
             $packagePrice.val(clickedVariation.data('price'));
-
-            const unitCost = parseFloat($packagePrice.val());
-            if (!isNaN(unitCost)) {
-              $totalCost.text((unitCost % 1 === 0) ? unitCost.toFixed(0) : unitCost.toFixed(2));
-            } else {
-              $totalCost.text("0");
-            }
-            if (typeof window.syncTopupCheckoutUI === "function") {
-              window.syncTopupCheckoutUI();
-            }
+            updatePackageAndTotal();
           });
         }
 
@@ -3029,17 +3063,7 @@
             } else if ($(this).is('#increase')) {
               $qtyInput.val(currentValue + 1);
             }
-            const unitCost = parseFloat($packagePrice.val());
-            const newQuantity = parseInt($qtyInput.val(), 10) || 1;
-            const newCost = unitCost * newQuantity;
-            if (!isNaN(newCost)) {
-              $totalCost.text((newCost % 1 === 0) ? newCost.toFixed(0) : newCost.toFixed(2));
-            } else {
-              $totalCost.text("0");
-            }
-            if (typeof window.syncTopupCheckoutUI === "function") {
-              window.syncTopupCheckoutUI();
-            }
+            updatePackageAndTotal();
           });
         }
 
