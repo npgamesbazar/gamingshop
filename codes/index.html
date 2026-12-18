@@ -618,23 +618,70 @@
       color: #111827;
     }
 
+    /* DARK VOUCHER BOXES + COPY BUTTON (SINGLE & MULTIPLE) */
     .voucher-code-list {
-      margin-top: 5px;
+      margin-top: 6px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 7px;
     }
 
-    .voucher-code-item {
-      display: block;
-      padding: 6px 10px;
-      border-radius: 6px;
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
+    .voucher-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      color: #f8fafc;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .voucher-code-text {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13px;
-      color: #0f172a;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #f8fafc;
       word-break: break-word;
+      flex: 1;
+      min-width: 0;
+      user-select: all;
+    }
+
+    @media (min-width: 768px) {
+      .voucher-code-text {
+        font-size: 13.5px;
+      }
+    }
+
+    .voucher-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .voucher-copy-btn:hover {
+      background-color: #2563EB;
+      border-color: #2563EB;
+      color: #ffffff;
+    }
+
+    .voucher-copy-btn.copied {
+      background-color: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
     }
 
     .status-text-complete {
@@ -1920,6 +1967,55 @@
           .replace(/'/g, '&#39;');
       }
 
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(text).catch(function() {
+            return fallbackCopyText(text);
+          });
+        }
+        return Promise.resolve(fallbackCopyText(text));
+      }
+
+      function fallbackCopyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      window.handleVoucherCopy = function(btnEl) {
+        if (!btnEl) return;
+        const code = btnEl.getAttribute('data-code') || '';
+        if (!code) return;
+
+        copyTextToClipboard(code).then(function() {
+          const origHtml = btnEl.getAttribute('data-orig-html') || btnEl.innerHTML;
+          if (!btnEl.getAttribute('data-orig-html')) {
+            btnEl.setAttribute('data-orig-html', origHtml);
+          }
+          btnEl.classList.add('copied');
+          btnEl.innerHTML = '<span>Copied</span>';
+          if (window.toastr && typeof window.toastr.success === 'function') {
+            window.toastr.success('Voucher code copied!');
+          }
+          if (btnEl._copyTimer) clearTimeout(btnEl._copyTimer);
+          btnEl._copyTimer = setTimeout(function() {
+            btnEl.classList.remove('copied');
+            btnEl.innerHTML = btnEl.getAttribute('data-orig-html') || 'Copy';
+          }, 1800);
+        });
+      };
+
       function renderOrdersList() {
         const container = document.getElementById('ordersListContainer');
         const searchInput = document.getElementById('orderSearchInput');
@@ -1961,6 +2057,8 @@
           return;
         }
 
+        const copyIconSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+
         const htmlChunks = filtered.map(function(ord, index) {
           const orderId = ord.orderId || ord.id || ('1000' + (index + 1));
           const dateStr = formatExactOrderDate(ord.createdAt || ord.date || ord.timestamp);
@@ -1973,13 +2071,29 @@
           const normStatus = normalizeStatus(ord.status);
           const statusClass = getStatusCssClass(normStatus);
 
-          const voucherHtml = voucherCodes.length > 1
-            ? `<div class="order-line"><strong>Voucher Codes:</strong><div class="voucher-code-list">${
-                voucherCodes.map(function(code, i) {
-                  return `<span class="voucher-code-item">${i + 1}. ${escapeHtml(code)}</span>`;
-                }).join('')
-              }</div></div>`
-            : `<p class="order-line"><strong>Voucher Code:</strong> ${escapeHtml(voucherCodes[0] || '')}</p>`;
+          const labelText = voucherCodes.length > 1 ? 'Voucher Codes:' : 'Voucher Code:';
+          const rowsHtml = voucherCodes.map(function(code, i) {
+            const prefix = voucherCodes.length > 1 ? `${i + 1}. ` : '';
+            return `
+              <div class="voucher-code-row">
+                <span class="voucher-code-text">${escapeHtml(prefix + code)}</span>
+                <button
+                  type="button"
+                  class="voucher-copy-btn"
+                  data-code="${escapeHtml(code)}"
+                  onclick="handleVoucherCopy(this)"
+                  aria-label="Copy voucher code"
+                >${copyIconSvg}<span>Copy</span></button>
+              </div>
+            `;
+          }).join('');
+
+          const voucherHtml = `
+            <div class="order-line">
+              <strong>${labelText}</strong>
+              <div class="voucher-code-list">${rowsHtml}</div>
+            </div>
+          `;
 
           const usernameRow = username
             ? `<p class="order-line"><strong>Username:</strong> ${escapeHtml(username)}</p>`
