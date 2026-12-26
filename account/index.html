@@ -2118,20 +2118,15 @@
 
       let currentUser = null;
       let currentCoins = 0;
-      let currentBalance = 0;
+      let currentWallet = 0;
       let latestUserData = {};
 
-      function resolveNumericBalance(data) {
+      function resolveNumericWallet(data) {
         if (!data || typeof data !== "object") return 0;
         if (typeof data.wallet === "number" && !Number.isNaN(data.wallet)) return data.wallet;
-        if (typeof data.balance === "number" && !Number.isNaN(data.balance)) return data.balance;
         const parsedWallet = Number(data.wallet);
         if (data.wallet !== undefined && data.wallet !== null && data.wallet !== "" && !Number.isNaN(parsedWallet)) {
           return parsedWallet;
-        }
-        const parsedBalance = Number(data.balance);
-        if (data.balance !== undefined && data.balance !== null && data.balance !== "" && !Number.isNaN(parsedBalance)) {
-          return parsedBalance;
         }
         return 0;
       }
@@ -2209,7 +2204,7 @@
           ? ((userData && userData.phone) ? userData.phone : 'Not Linked')
           : guestProfile.phone;
 
-        const balance = isSignedIn ? resolveNumericBalance(userData) : 0;
+        const wallet = isSignedIn ? resolveNumericWallet(userData) : 0;
 
         const coins = isSignedIn
           ? (typeof (userData && userData.coins) === 'number'
@@ -2223,7 +2218,7 @@
 
         const userSupportPin = resolveUserSupportPin(userData, isSignedIn);
 
-        currentBalance = balance;
+        currentWallet = wallet;
         currentCoins = coins;
 
         const initial = isSignedIn
@@ -2257,10 +2252,10 @@
         }
 
         applyHeaderAndDrawerAvatar(photoURL, initial, displayName, email);
-        document.getElementById('headerWalletText').textContent = balance + ' RS';
+        document.getElementById('headerWalletText').textContent = wallet + ' RS';
         document.getElementById('profileName').textContent = displayName;
         document.getElementById('profilePinValue').textContent = userSupportPin;
-        document.getElementById('statBalance').textContent = String(balance);
+        document.getElementById('statBalance').textContent = String(wallet);
         document.getElementById('detailEmail').textContent = email;
         document.getElementById('detailPhone').textContent = phone;
         document.getElementById('availableCoins').textContent = String(coins);
@@ -2283,14 +2278,13 @@
               supportPin: randomPin,
               role: 'user',
               wallet: 0,
-              balance: 0,
               coins: 0,
               createdAt: firebase.database.ServerValue.TIMESTAMP,
               lastLoginAt: firebase.database.ServerValue.TIMESTAMP
             });
           }
           const existing = snap.val() || {};
-          const existingWallet = resolveNumericBalance(existing);
+          const existingWallet = resolveNumericWallet(existing);
           const existingCoins = typeof existing.coins === 'number' ? existing.coins : (Number(existing.coins) || 0);
           const userSupportPin = (existing.supportPin && String(existing.supportPin).trim() !== "")
             ? String(existing.supportPin).trim()
@@ -2305,7 +2299,6 @@
             supportPin: userSupportPin,
             role: existing.role || 'user',
             wallet: existingWallet,
-            balance: existingWallet,
             coins: existingCoins,
             lastLoginAt: firebase.database.ServerValue.TIMESTAMP
           });
@@ -2343,10 +2336,9 @@
           toastr.warning('No coins available to exchange.');
           return;
         }
-        const nextBalance = currentBalance + currentCoins;
+        const nextWallet = currentWallet + currentCoins;
         db.ref('users/' + currentUser.uid).update({
-          wallet: nextBalance,
-          balance: nextBalance,
+          wallet: nextWallet,
           coins: 0
         }).then(function() {
           toastr.success('Exchanged ' + currentCoins + ' coins into ' + currentCoins + ' RS!');
