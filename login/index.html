@@ -1183,15 +1183,12 @@
               supportPin: randomPin,
               role: 'user',
               wallet: 0,
-              balance: 0,
               createdAt: firebase.database.ServerValue.TIMESTAMP,
               lastLoginAt: firebase.database.ServerValue.TIMESTAMP
             });
           } else {
             const existing = snap.val() || {};
-            const existingWallet = typeof existing.wallet === 'number'
-              ? existing.wallet
-              : (typeof existing.balance === 'number' ? existing.balance : 0);
+            const existingWallet = typeof existing.wallet === 'number' ? existing.wallet : 0;
             const userSupportPin = (existing.supportPin && String(existing.supportPin).trim() !== '')
               ? String(existing.supportPin).trim()
               : randomPin;
@@ -1205,7 +1202,6 @@
               supportPin: userSupportPin,
               role: existing.role || 'user',
               wallet: existingWallet,
-              balance: existingWallet,
               createdAt: existing.createdAt || firebase.database.ServerValue.TIMESTAMP,
               lastLoginAt: firebase.database.ServerValue.TIMESTAMP
             });
