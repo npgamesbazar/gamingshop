@@ -1188,22 +1188,30 @@
             });
           } else {
             const existing = snap.val() || {};
-            const existingWallet = typeof existing.wallet === 'number' ? existing.wallet : 0;
+            const existingWallet = typeof existing.wallet === 'number'
+              ? existing.wallet
+              : (typeof existing.balance === 'number' ? existing.balance : 0);
             const userSupportPin = (existing.supportPin && String(existing.supportPin).trim() !== '')
               ? String(existing.supportPin).trim()
               : randomPin;
 
-            return userRef.update({
-              uid: user.uid,
-              name: existing.name || derivedName,
-              displayName: derivedName,
-              email: user.email || existing.email || '',
-              photoURL: user.photoURL || existing.photoURL || '',
-              supportPin: userSupportPin,
-              role: existing.role || 'user',
-              wallet: existingWallet,
-              createdAt: existing.createdAt || firebase.database.ServerValue.TIMESTAMP,
-              lastLoginAt: firebase.database.ServerValue.TIMESTAMP
+            const removeBalancePromise = Object.prototype.hasOwnProperty.call(existing, 'balance')
+              ? userRef.child('balance').remove().catch(function() {})
+              : Promise.resolve();
+
+            return removeBalancePromise.then(function() {
+              return userRef.update({
+                uid: user.uid,
+                name: existing.name || derivedName,
+                displayName: derivedName,
+                email: user.email || existing.email || '',
+                photoURL: user.photoURL || existing.photoURL || '',
+                supportPin: userSupportPin,
+                role: existing.role || 'user',
+                wallet: existingWallet,
+                createdAt: existing.createdAt || firebase.database.ServerValue.TIMESTAMP,
+                lastLoginAt: firebase.database.ServerValue.TIMESTAMP
+              });
             });
           }
         });
